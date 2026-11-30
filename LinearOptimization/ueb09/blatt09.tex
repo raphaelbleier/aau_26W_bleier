@@ -1,0 +1,349 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor,tikz}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\aufgabe}[1]{\section*{#1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{#1}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+\begin{document}
+\begin{center}
+{\Large Exercise sheet 9}\\
+Linear Optimization (311.160), WS 2026/27\\
+Raphael Bleier \qquad 30 November 2026
+\end{center}
+
+\explain{Dieses Blatt wendet die Dualisierung an. Aufgabe 9.1 dualisiert ein Problem mit gemischten Nebenbedingungen und Vorzeichen und baut danach eine eigene Variante (P$'$), deren Dual man kontrollieren kann. Aufgabe 9.2 benutzt den komplementären Schlupf: Aus einem gegebenen primalen Punkt erzwingt er ein duales Gleichungssystem, dessen Lösung den Punkt als optimal bestätigt. Aufgabe 9.3 übersetzt ein Nuss-Problem in ein LP und liest das Duale als Preisproblem eines Aufkäufers.}
+
+\explain{Classroom task 9.1, nur als Lernzusatz, nicht Teil der Abgabe. Das Primale ist $\max 6x_1+2x_2$ unter $2x_1+x_2\le10$, $x_1+3x_2\le15$, $x_1,x_2\ge0$. Nach dem Rezept ist das Duale $\min 10y_1+15y_2$ unter $2y_1+y_2\ge6$, $y_1+3y_2\ge2$, $y_1,y_2\ge0$. Gegeben ist $x^*=(5,0)^T$. Einsetzen in die erste Nebenbedingung: $2\cdot5+0=10$, sie ist aktiv. Die zweite: $5+3\cdot0=5<15$, sie hat Schlupf. Komplementärer Schlupf sagt: Eine duale Variable darf nur dann positiv sein, wenn ihre primale Nebenbedingung aktiv ist. Also erzwingt der Schlupf der zweiten Nebenbedingung $y_2=0$. Und weil $x_1^*=5>0$ ist, muss die erste duale Nebenbedingung mit Gleichheit gelten: $2y_1+y_2=6$. Mit $y_2=0$ folgt $2y_1=6$, also $y_1=3$. Probe in der zweiten dualen Nebenbedingung: $y_1+3y_2=3+0=3\ge2$, passt. Beide Zielfunktionswerte: primal $6\cdot5+2\cdot0=30$, dual $10\cdot3+15\cdot0=30$. Gleichheit plus Zulässigkeit macht $y^*=(3,0)^T$ zur Optimallösung des Duals.}
+
+\aufgabe{Exercise 9.1 (Applying the dualization rules)}
+\angabe{Consider the linear program (P):
+\[
+\begin{aligned}
+\max\;& 4x_1 - 2x_2 + 3x_3 + x_4\\
+\text{s.t.}\;& 2x_1 + x_2 - x_3 + 3x_4 \le 10,\\
+& x_1 - 3x_2 + 2x_3 - x_4 \ge 4,\\
+& -x_1 + 2x_2 + 4x_3 + 2x_4 = 7,\\
+& x_1 \ge 0,\; x_2 \le 0,\; x_3 \in \mathbb{R},\; x_4 \ge 0.
+\end{aligned}
+\]
+1. Formulate the corresponding dual problem. 2. State a new linear program (P$'$) by changing max to min as well as constraint directions and variable sign restrictions of your choice in (P). One of your colleagues will dualize your problem (P$'$) in class; make sure that you can help him or her and that the correct dual problem will be at the board in the end.}
+
+\teil{1. The dual problem}
+The data of (P) are
+\[
+A = \begin{pmatrix}2&1&-1&3\\1&-3&2&-1\\-1&2&4&2\end{pmatrix},\qquad
+b = \begin{pmatrix}10\\4\\7\end{pmatrix},\qquad
+c = \begin{pmatrix}4\\-2\\3\\1\end{pmatrix}.
+\]
+\explain{Das Rezept (Tabelle 3.1 der Vorlesung) vergibt pro primaler Nebenbedingung eine duale Variable und pro primaler Variable eine duale Nebenbedingung. Die $i$-te Nebenbedingung legt das Vorzeichen von $y_i$ fest, das Vorzeichen von $x_j$ legt die Richtung der $j$-ten dualen Nebenbedingung fest. Die Koeffizienten der $j$-ten dualen Nebenbedingung sind die $j$-te Spalte von $A$, ihre rechte Seite ist $c_j$.}
+By the recipe, the dual is
+\[
+\boxed{\begin{aligned}
+\text{(D)}\quad \min\;& 10y_1 + 4y_2 + 7y_3 && \why{$b=(10,4,7)^T$}\\
+\text{s.t.}\;& 2y_1 + y_2 - y_3 \ge 4 && \why{column 1 of $A$; $x_1\ge0$ gives $\ge$}\\
+& y_1 - 3y_2 + 2y_3 \le -2 && \why{column 2 of $A$; $x_2\le0$ gives $\le$}\\
+& -y_1 + 2y_2 + 4y_3 = 3 && \why{column 3 of $A$; $x_3$ free gives $=$}\\
+& 3y_1 - y_2 + 2y_3 \ge 1 && \why{column 4 of $A$; $x_4\ge0$ gives $\ge$}\\
+& y_1 \ge 0 && \why{constraint 1 is $\le$}\\
+& y_2 \le 0 && \why{constraint 2 is $\ge$}\\
+& y_3 \text{ free} && \why{constraint 3 is $=$}
+\end{aligned}}
+\]
+\explain{Zeile für Zeile: Die erste Nebenbedingung ist $\le$, also $y_1\ge0$. Die zweite ist $\ge$, also $y_2\le0$. Die dritte ist eine Gleichung, also ist $y_3$ frei. Auf der anderen Seite: $x_1\ge0$ und $x_4\ge0$ liefern $\ge$-Nebenbedingungen, $x_2\le0$ eine $\le$-Nebenbedingung, und das freie $x_3$ eine Gleichung. Typische Falle: Die Vorzeichen der dualen Variablen richten sich nach den Nebenbedingungen, nicht nach den Variablen. Die beiden Tabellenhälften nicht verwechseln.}
+\explain{Nebenbemerkung: (P) selbst ist unbeschränkt. Der Punkt $x_0=(1,0,2,0)^T$ ist zulässig ($2+0-2+0=0\le10$, $1+0+4-0=5\ge4$, $-1+0+8+0=7$), und der Strahl $d=(0,-1,\tfrac12,0)^T$ hält alle Nebenbedingungen: Zeile 1 ergibt $-1-\tfrac12=-\tfrac32\le0$, Zeile 2 ergibt $3+1=4\ge0$, Zeile 3 ergibt $-2+2=0$. Die Vorzeichen passen ($d_2\le0$, $d_3$ frei), und $c^Td=2+\tfrac32=\tfrac72>0$. Also wächst der Zielfunktionswert entlang $x_0+td$ ohne Schranke. Nach der schwachen Dualität muss (D) dann unzulässig sein: Jedes zulässige $y$ würde mit $b^Ty$ eine obere Schranke für alle primalen Werte liefern, und die gibt es hier nicht. Gefragt war nur die Formulierung des Duals, deshalb reicht das als Konsistenzcheck.}
+
+\teil{2. A variant (P$'$) and its dual}
+I change three things in (P): max becomes min, the first constraint flips from $\le$ to $\ge$, and the free variable $x_3$ becomes $x_3 \le 0$. Everything else stays. This gives
+\[
+\boxed{\begin{aligned}
+\text{(P}'\text{)}\quad \min\;& 4x_1 - 2x_2 + 3x_3 + x_4 && \why{same objective, now minimized}\\
+\text{s.t.}\;& 2x_1 + x_2 - x_3 + 3x_4 \ge 10 && \why{direction flipped}\\
+& x_1 - 3x_2 + 2x_3 - x_4 \ge 4 && \why{unchanged}\\
+& -x_1 + 2x_2 + 4x_3 + 2x_4 = 7 && \why{unchanged}\\
+& x_1 \ge 0 && \why{unchanged}\\
+& x_2 \le 0 && \why{unchanged}\\
+& x_3 \le 0 && \why{was free}\\
+& x_4 \ge 0 && \why{unchanged}
+\end{aligned}}
+\]
+For a minimization problem all signs of the recipe are reversed (Exercise sheet 8, Exercise 8.2): a $\ge$ constraint gives a nonnegative dual variable, an equality a free one; a nonnegative variable gives a $\le$ dual constraint, a nonpositive variable a $\ge$ one. The dual of (P$'$) is therefore
+\[
+\boxed{\begin{aligned}
+\text{(D}'\text{)}\quad \max\;& 10y_1 + 4y_2 + 7y_3 && \why{$b=(10,4,7)^T$}\\
+\text{s.t.}\;& 2y_1 + y_2 - y_3 \le 4 && \why{column 1; $x_1\ge0$ gives $\le$ for min}\\
+& y_1 - 3y_2 + 2y_3 \ge -2 && \why{column 2; $x_2\le0$ gives $\ge$ for min}\\
+& -y_1 + 2y_2 + 4y_3 \ge 3 && \why{column 3; $x_3\le0$ gives $\ge$ for min}\\
+& 3y_1 - y_2 + 2y_3 \le 1 && \why{column 4; $x_4\ge0$ gives $\le$ for min}\\
+& y_1 \ge 0 && \why{constraint 1 is $\ge$, min}\\
+& y_2 \ge 0 && \why{constraint 2 is $\ge$, min}\\
+& y_3 \text{ free} && \why{constraint 3 is $=$}
+\end{aligned}}
+\]
+\explain{Warum diese Änderungen? Sie treffen alle drei Rezept-Achsen: die Optimierungsrichtung, eine Nebenbedingungsrichtung und ein Variablenvorzeichen. Wer (P$'$) dualisiert, muss also das Minimierungsrezept benutzen und darf nicht aus Gewohnheit das Maximierungsrezept abschreiben. Die Matrix $A$ und die Vektoren $b,c$ bleiben gleich, nur die Vorzeichenregeln drehen sich.}
+To make sure the dual at the board is correct, here is a certificate: the pair
+\[
+x' = \left(0, -\tfrac{15}{4}, 0, \tfrac{29}{4}\right)^T, \qquad
+y' = \left(0, \tfrac{3}{2}, \tfrac{5}{4}\right)^T
+\]
+is feasible for (P$'$) and (D$'$) with equal objective values, so both are optimal. Check (P$'$):
+\begin{align*}
+2x_1' + x_2' - x_3' + 3x_4' &= 0 - \tfrac{15}{4} - 0 + 3\cdot\tfrac{29}{4} && \why{substitute $x'$}\\
+&= -\tfrac{15}{4} + \tfrac{87}{4} && \why{$3\cdot\tfrac{29}{4} = \tfrac{87}{4}$}\\
+&= \tfrac{72}{4} && \why{$-15+87 = 72$}\\
+&= 18 && \why{$72/4 = 18$}\\
+18 &\ge 10 && \why{constraint 1 of (P$'$)}\\
+x_1' - 3x_2' + 2x_3' - x_4' &= 0 - 3\cdot\left(-\tfrac{15}{4}\right) + 0 - \tfrac{29}{4} && \why{substitute $x'$}\\
+&= \tfrac{45}{4} - \tfrac{29}{4} && \why{$-3\cdot(-\tfrac{15}{4}) = \tfrac{45}{4}$}\\
+&= \tfrac{16}{4} && \why{$45-29 = 16$}\\
+&= 4 && \why{$16/4 = 4$}\\
+4 &\ge 4 && \why{constraint 2 of (P$'$)}\\
+-x_1' + 2x_2' + 4x_3' + 2x_4' &= 0 + 2\cdot\left(-\tfrac{15}{4}\right) + 0 + 2\cdot\tfrac{29}{4} && \why{substitute $x'$}\\
+&= -\tfrac{30}{4} + \tfrac{58}{4} && \why{$2\cdot(-\tfrac{15}{4}) = -\tfrac{30}{4}$, $2\cdot\tfrac{29}{4} = \tfrac{58}{4}$}\\
+&= \tfrac{28}{4} && \why{$-30+58 = 28$}\\
+&= 7 && \why{$28/4 = 7$}
+\end{align*}
+The equality constraint holds, and the signs $x_1' = 0 \ge 0$, $x_2' \le 0$, $x_3' = 0 \le 0$, $x_4' \ge 0$ hold as well, so $x'$ is feasible for (P$'$). Check (D$'$):
+\begin{align*}
+2y_1' + y_2' - y_3' &= 0 + \tfrac{3}{2} - \tfrac{5}{4} && \why{substitute $y'$}\\
+&= \tfrac{6}{4} - \tfrac{5}{4} && \why{$\tfrac32 = \tfrac64$}\\
+&= \tfrac{1}{4} && \why{$6-5 = 1$}\\
+\tfrac{1}{4} &\le 4 && \why{constraint 1 of (D$'$)}\\
+y_1' - 3y_2' + 2y_3' &= 0 - 3\cdot\tfrac{3}{2} + 2\cdot\tfrac{5}{4} && \why{substitute $y'$}\\
+&= -\tfrac{9}{2} + \tfrac{5}{2} && \why{$3\cdot\tfrac32 = \tfrac92$, $2\cdot\tfrac54 = \tfrac52$}\\
+&= -2 && \why{$-\tfrac92+\tfrac52 = -\tfrac42 = -2$}\\
+-2 &\ge -2 && \why{constraint 2 of (D$'$)}\\
+-y_1' + 2y_2' + 4y_3' &= 0 + 2\cdot\tfrac{3}{2} + 4\cdot\tfrac{5}{4} && \why{substitute $y'$}\\
+&= 3 + 5 && \why{$2\cdot\tfrac32 = 3$, $4\cdot\tfrac54 = 5$}\\
+&= 8 && \why{$3+5 = 8$}\\
+8 &\ge 3 && \why{constraint 3 of (D$'$)}\\
+3y_1' - y_2' + 2y_3' &= 0 - \tfrac{3}{2} + 2\cdot\tfrac{5}{4} && \why{substitute $y'$}\\
+&= -\tfrac{3}{2} + \tfrac{5}{2} && \why{$2\cdot\tfrac54 = \tfrac52$}\\
+&= 1 && \why{$-\tfrac32+\tfrac52 = \tfrac22 = 1$}\\
+1 &\le 1 && \why{constraint 4 of (D$'$)}
+\end{align*}
+The signs $y_1' = 0 \ge 0$, $y_2' = \tfrac32 \ge 0$ hold and $y_3'$ is free, so $y'$ is feasible for (D$'$). Objective values:
+\begin{align*}
+4x_1' - 2x_2' + 3x_3' + x_4' &= 0 - 2\cdot\left(-\tfrac{15}{4}\right) + 0 + \tfrac{29}{4} && \why{substitute $x'$}\\
+&= \tfrac{30}{4} + \tfrac{29}{4} && \why{$-2\cdot(-\tfrac{15}{4}) = \tfrac{30}{4}$}\\
+&= \tfrac{59}{4} && \why{$30+29 = 59$}\\
+10y_1' + 4y_2' + 7y_3' &= 0 + 4\cdot\tfrac{3}{2} + 7\cdot\tfrac{5}{4} && \why{substitute $y'$}\\
+&= 6 + \tfrac{35}{4} && \why{$4\cdot\tfrac32 = 6$, $7\cdot\tfrac54 = \tfrac{35}{4}$}\\
+&= \tfrac{24}{4} + \tfrac{35}{4} && \why{$6 = \tfrac{24}{4}$}\\
+&= \tfrac{59}{4} && \why{$24+35 = 59$}
+\end{align*}
+Both values are $\tfrac{59}{4}$. By weak duality, no feasible point of (P$'$) can be below $\tfrac{59}{4}$ and no feasible point of (D$'$) above it, so the pair is optimal.
+\[
+\boxed{\text{(D}'\text{) as above is the dual of (P}'\text{); optimal value } \tfrac{59}{4}}
+\]
+\explain{Das Zertifikat prüft den Zielfunktionswert, ersetzt aber nicht die Vorzeichenregeln. Nach schwacher Dualität gilt $c^Tx\ge b^Ty$ für jedes zulässige Paar von (P$'$) und (D$'$). Hier treffen sich eine obere Schranke für das Minimum und eine untere Schranke für das Maximum beim selben Wert.}
+
+\aufgabe{Exercise 9.2 (On complementary slackness)}
+\angabe{Consider the LP
+\[
+\begin{aligned}
+\text{maximize}\;& 2x_1 + 4x_2 + x_3 + x_4 - 2x_5\\
+\text{subject to}\;& x_1 + 3x_2 + x_4 - x_5 \le 4,\\
+& 2x_1 + x_2 + 3x_5 \le 3,\\
+& x_2 + 4x_3 + x_4 \le 3,\\
+& x_1, x_2, x_3, x_4, x_5 \ge 0.
+\end{aligned}
+\]
+1. Determine the dual LP. 2. Use complementary slackness to show that $x = \left(1, 1, \tfrac{1}{2}, 0, 0\right)^T$ is an optimal solution.}
+
+\teil{1. The dual LP}
+The data are
+\[
+A = \begin{pmatrix}1&3&0&1&-1\\2&1&0&0&3\\0&1&4&1&0\end{pmatrix},\qquad
+b = \begin{pmatrix}4\\3\\3\end{pmatrix},\qquad
+c = \begin{pmatrix}2\\4\\1\\1\\-2\end{pmatrix}.
+\]
+All constraints are $\le$ and all variables are $\ge 0$, so all dual variables are $\ge 0$ and all dual constraints are $\ge$:
+\[
+\boxed{\begin{aligned}
+\text{(D)}\quad \min\;& 4y_1 + 3y_2 + 3y_3 && \why{$b=(4,3,3)^T$}\\
+\text{s.t.}\;& y_1 + 2y_2 \ge 2 && \why{column 1 of $A$, $c_1 = 2$}\\
+& 3y_1 + y_2 + y_3 \ge 4 && \why{column 2 of $A$, $c_2 = 4$}\\
+& 4y_3 \ge 1 && \why{column 3 of $A$, $c_3 = 1$}\\
+& y_1 + y_3 \ge 1 && \why{column 4 of $A$, $c_4 = 1$}\\
+& -y_1 + 3y_2 \ge -2 && \why{column 5 of $A$, $c_5 = -2$}\\
+& y_1, y_2, y_3 \ge 0 && \why{all primal constraints are $\le$}
+\end{aligned}}
+\]
+\explain{Die Nullen in $A$ sind praktisch: Variable $x_3$ kommt nur in der dritten Nebenbedingung vor, also steht in ihrer dualen Nebenbedingung nur $4y_3$. Und $x_5$ hat in Zeile 1 den Koeffizienten $-1$, in Zeile 2 den Koeffizienten $3$, daher $-y_1+3y_2$. Wer die Spalten sauber abschreibt, macht hier kaum Fehler.}
+
+\teil{2. Optimality via complementary slackness}
+Write $\bar x = \left(1, 1, \tfrac12, 0, 0\right)^T$. Complementary slackness for the pair (P), (D) says: a feasible pair $(x, y)$ is optimal if and only if
+\[
+y_i\,(b_i - (Ax)_i) = 0 \quad \text{for all } i, \qquad
+x_j\,((A^Ty)_j - c_j) = 0 \quad \text{for all } j.
+\]
+\explain{In Worten: Ist eine primale Nebenbedingung nicht ausgeschöpft (Schlupf echt positiv), muss die zugehörige duale Variable null sein. Ist eine primale Variable echt positiv, muss ihre duale Nebenbedingung mit Gleichheit gelten. In jedem Produkt muss mindestens ein Faktor null sein, deshalb der Name komplementärer Schlupf. Der Trick der Aufgabe: Wir kennen $x$ und bauen uns daraus das passende $y$.}
+First check that $\bar x$ is feasible and compute the slacks:
+\begin{align*}
+(A\bar x)_1 &= 1 + 3\cdot 1 + 0 - 0 && \why{substitute $\bar x$, row 1}\\
+&= 4 && \why{$1+3 = 4$}\\
+(A\bar x)_2 &= 2\cdot 1 + 1 + 3\cdot 0 && \why{substitute $\bar x$, row 2}\\
+&= 3 && \why{$2+1 = 3$}\\
+(A\bar x)_3 &= 1 + 4\cdot\tfrac12 + 0 && \why{substitute $\bar x$, row 3}\\
+&= 1 + 2 && \why{$4\cdot\tfrac12 = 2$}\\
+&= 3 && \why{$1+2 = 3$}
+\end{align*}
+So $(A\bar x)_i = b_i$ for $i = 1, 2, 3$: all three constraints are tight and every slack $b_i - (A\bar x)_i$ is zero. Also $\bar x \ge 0$, so $\bar x$ is feasible, and the first family of complementary slackness conditions holds for every $y$.
+\explain{Alle drei Nebenbedingungen sind bei $\bar x$ aktiv. Deshalb ist die erste Produktfamilie automatisch null, egal welches $y$ wir wählen. Die Arbeit steckt in der zweiten Familie: Die positiven Komponenten $\bar x_1, \bar x_2, \bar x_3$ zwingen die ersten drei dualen Nebenbedingungen auf Gleichheit.}
+Since $\bar x_1, \bar x_2, \bar x_3 > 0$, the second family forces
+\begin{align*}
+y_1 + 2y_2 &= 2 && \why{dual constraint 1 tight, $c_1 = 2$}\\
+3y_1 + y_2 + y_3 &= 4 && \why{dual constraint 2 tight, $c_2 = 4$}\\
+4y_3 &= 1 && \why{dual constraint 3 tight, $c_3 = 1$}
+\end{align*}
+Solve this system. From the third equation:
+\begin{align*}
+4y_3 &= 1 && \why{third equation}\\
+y_3 &= \tfrac14 && \why{$|\,\cdot\tfrac14$}
+\end{align*}
+From the first equation:
+\begin{align*}
+y_1 + 2y_2 &= 2 && \why{first equation}\\
+y_1 &= 2 - 2y_2 && \why{$|\,-2y_2$}
+\end{align*}
+Substitute both into the second equation:
+\begin{align*}
+3y_1 + y_2 + y_3 &= 4 && \why{second equation}\\
+3(2 - 2y_2) + y_2 + \tfrac14 &= 4 && \why{substitute $y_1 = 2-2y_2$, $y_3 = \tfrac14$}\\
+6 - 6y_2 + y_2 + \tfrac14 &= 4 && \why{distributive law: $3\cdot2 = 6$, $3\cdot(-2y_2) = -6y_2$}\\
+\tfrac{25}{4} - 5y_2 &= 4 && \why{collect: $6+\tfrac14 = \tfrac{25}{4}$, $-6y_2+y_2 = -5y_2$}\\
+-5y_2 &= 4 - \tfrac{25}{4} && \why{$|\,-\tfrac{25}{4}$}\\
+-5y_2 &= \tfrac{16}{4} - \tfrac{25}{4} && \why{$4 = \tfrac{16}{4}$}\\
+-5y_2 &= -\tfrac94 && \why{$16-25 = -9$}\\
+y_2 &= \tfrac{9}{20} && \why{$|\,\cdot\left(-\tfrac15\right)$}
+\end{align*}
+Back-substitute into $y_1 = 2 - 2y_2$:
+\begin{align*}
+y_1 &= 2 - 2\cdot\tfrac{9}{20} && \why{substitute $y_2 = \tfrac{9}{20}$}\\
+y_1 &= 2 - \tfrac{9}{10} && \why{$2\cdot\tfrac{9}{20} = \tfrac{9}{10}$}\\
+y_1 &= \tfrac{20}{10} - \tfrac{9}{10} && \why{$2 = \tfrac{20}{10}$}\\
+y_1 &= \tfrac{11}{10} && \why{$20-9 = 11$}
+\end{align*}
+The candidate is $y^* = \left(\tfrac{11}{10}, \tfrac{9}{20}, \tfrac14\right)^T$. Probe in all three equations:
+\begin{align*}
+y_1^* + 2y_2^* &= \tfrac{11}{10} + 2\cdot\tfrac{9}{20} && \why{substitute $y^*$, equation 1}\\
+&= \tfrac{11}{10} + \tfrac{9}{10} && \why{$2\cdot\tfrac{9}{20} = \tfrac{9}{10}$}\\
+&= \tfrac{20}{10} && \why{$11+9 = 20$}\\
+&= 2 && \why{$20/10 = 2$, matches the right-hand side}\\
+3y_1^* + y_2^* + y_3^* &= 3\cdot\tfrac{11}{10} + \tfrac{9}{20} + \tfrac14 && \why{substitute $y^*$, equation 2}\\
+&= \tfrac{66}{20} + \tfrac{9}{20} + \tfrac{5}{20} && \why{$\tfrac{33}{10} = \tfrac{66}{20}$, $\tfrac14 = \tfrac{5}{20}$}\\
+&= \tfrac{80}{20} && \why{$66+9+5 = 80$}\\
+&= 4 && \why{$80/20 = 4$, matches the right-hand side}\\
+4y_3^* &= 4\cdot\tfrac14 && \why{substitute $y^*$, equation 3}\\
+&= 1 && \why{$4\cdot\tfrac14 = 1$, matches the right-hand side}
+\end{align*}
+\explain{Die Herleitung war eine Kette von Äquivalenzumformungen, die Probe bestätigt sie trotzdem direkt. Das ist bei Bruchrechnung billig und fängt Rechenfehler ab, bevor sie in die Optimalitätsaussage wandern.}
+Now check the remaining dual constraints and signs, so that $y^*$ is feasible for (D):
+\begin{align*}
+y_1^* + y_3^* &= \tfrac{11}{10} + \tfrac14 && \why{substitute $y^*$, constraint 4}\\
+&= \tfrac{22}{20} + \tfrac{5}{20} && \why{$\tfrac{11}{10} = \tfrac{22}{20}$, $\tfrac14 = \tfrac{5}{20}$}\\
+&= \tfrac{27}{20} && \why{$22+5 = 27$}\\
+\tfrac{27}{20} &\ge 1 && \why{constraint 4: right-hand side $c_4 = 1$}\\
+-y_1^* + 3y_2^* &= -\tfrac{11}{10} + 3\cdot\tfrac{9}{20} && \why{substitute $y^*$, constraint 5}\\
+&= -\tfrac{22}{20} + \tfrac{27}{20} && \why{$\tfrac{11}{10} = \tfrac{22}{20}$, $3\cdot\tfrac{9}{20} = \tfrac{27}{20}$}\\
+&= \tfrac{5}{20} && \why{$-22+27 = 5$}\\
+&= \tfrac14 && \why{$5/20 = 1/4$}\\
+\tfrac14 &\ge -2 && \why{constraint 5: right-hand side $c_5 = -2$}
+\end{align*}
+All entries of $y^*$ are positive, so $y^* \ge 0$ holds and $y^*$ is feasible for (D). The second family of complementary slackness conditions holds as well: for $j = 1, 2, 3$ the surpluses $(A^Ty^*)_j - c_j$ are zero by construction, and for $j = 4, 5$ the factors $\bar x_4 = \bar x_5 = 0$ make the products zero:
+\begin{align*}
+\bar x_4\,\left((A^Ty^*)_4 - c_4\right) &= 0\cdot\tfrac{7}{20} && \why{$\bar x_4 = 0$, surplus $\tfrac{27}{20}-1 = \tfrac{7}{20}$}\\
+&= 0 && \why{$0\cdot\tfrac{7}{20} = 0$}\\
+\bar x_5\,\left((A^Ty^*)_5 - c_5\right) &= 0\cdot\tfrac94 && \why{$\bar x_5 = 0$, surplus $\tfrac14-(-2) = \tfrac94$}\\
+&= 0 && \why{$0\cdot\tfrac94 = 0$}
+\end{align*}
+Both families of complementary slackness conditions hold for the feasible pair $(\bar x, y^*)$. As a final check, compute both objective values:
+\begin{align*}
+c^T\bar x &= 2\cdot 1 + 4\cdot 1 + 1\cdot\tfrac12 + 1\cdot 0 - 2\cdot 0 && \why{substitute $\bar x$}\\
+&= 2 + 4 + \tfrac12 && \why{products with $0$ vanish}\\
+&= \tfrac{13}{2} && \why{$2+4 = 6$, $6+\tfrac12 = \tfrac{13}{2}$}\\
+b^Ty^* &= 4\cdot\tfrac{11}{10} + 3\cdot\tfrac{9}{20} + 3\cdot\tfrac14 && \why{substitute $y^*$}\\
+&= \tfrac{22}{5} + \tfrac{27}{20} + \tfrac34 && \why{$4\cdot\tfrac{11}{10} = \tfrac{22}{5}$, $3\cdot\tfrac{9}{20} = \tfrac{27}{20}$, $3\cdot\tfrac14 = \tfrac34$}\\
+&= \tfrac{88}{20} + \tfrac{27}{20} + \tfrac{15}{20} && \why{$\tfrac{22}{5} = \tfrac{88}{20}$, $\tfrac34 = \tfrac{15}{20}$}\\
+&= \tfrac{130}{20} && \why{$88+27+15 = 130$}\\
+&= \tfrac{13}{2} && \why{$130/20 = 13/2$}
+\end{align*}
+The values are equal: $c^T\bar x = b^Ty^* = \tfrac{13}{2}$. By weak duality (Theorem 3.3), every feasible $x$ satisfies $c^Tx \le b^Ty^* = \tfrac{13}{2}$, so no feasible point beats $\bar x$. Hence $\bar x$ is optimal for (P), and $y^*$ is optimal for (D).
+\[
+\boxed{\bar x = \left(1, 1, \tfrac12, 0, 0\right)^T \text{ is optimal, with value } \tfrac{13}{2};\quad y^* = \left(\tfrac{11}{10}, \tfrac{9}{20}, \tfrac14\right)^T}
+\]
+\explain{Der Ablauf ist das Standardrezept für solche Aufgaben: erst Zulässigkeit und Schlupfe des gegebenen Punkts, dann aus den positiven Komponenten die aktiven dualen Nebenbedingungen gewinnen, das kleine Gleichungssystem lösen, die übrigen dualen Nebenbedingungen prüfen, fertig. Die gleiche Zielfunktionswert-Probe am Ende ist die schwache Dualität als Zertifikat (Corollary 3.4): Zwei zulässige Punkte mit gleichem Wert können nicht mehr verbessert werden. Hätte das Gleichungssystem ein negatives $y_i$ geliefert oder eine übrige Nebenbedingung verletzt, wäre $\bar x$ nicht optimal gewesen.}
+
+\aufgabe{Exercise 9.3 (Interpreting the dual problem)}
+\angabe{We want to grow, harvest and sell walnuts and almonds to a maximal profit. We have land of 20 hectares; to get 1 t of walnuts we need 0.4 hectares, for 1 t of almonds 0.6 hectares. To store and dry 1 t of walnuts we need 2.6 m$^3$ of space, for almonds 1.8 m$^3$, and we have a capacity of 100 m$^3$. We can sell 1 t of walnuts for 5100 Euros, 1 t of almonds for 5800 Euros. 1. Formulate the corresponding linear program (P). A buyout artist offers to buy our complete land and storage space, paying $y_1$ per hectare and $y_2$ per m$^3$, with prices high enough so that we earn at least as much selling to him as by turning our resources into nuts and selling them at the prices $c$. 2. State the dual problem (D) of (P). 3. Interpret (D) from the perspective of the buyout artist (decision variables, constraints, objective function).}
+
+\teil{1. The primal LP}
+Let $x_1$ be the tons of walnuts and $x_2$ the tons of almonds we produce. Land use is $0.4x_1 + 0.6x_2$ hectares, storage use is $2.6x_1 + 1.8x_2$ m$^3$, and the revenue is $5100x_1 + 5800x_2$ Euros. The LP is
+\[
+\boxed{\begin{aligned}
+\text{(P)}\quad \max\;& 5100x_1 + 5800x_2 && \why{revenue in Euros}\\
+\text{s.t.}\;& 0.4x_1 + 0.6x_2 \le 20 && \why{land: 20 hectares available}\\
+& 2.6x_1 + 1.8x_2 \le 100 && \why{storage: 100 m$^3$ available}\\
+& x_1, x_2 \ge 0 && \why{no negative production}
+\end{aligned}}
+\]
+\explain{Die Variablen sind Tonnen, nicht Hektar: Pro Tonne Walnüsse brauchen wir 0.4 Hektar Land und 2.6 m$^3$ Lager, pro Tonne Mandeln 0.6 Hektar und 1.8 m$^3$. Die Nebenbedingungen begrenzen den Ressourcenverbrauch, die Zielfunktion zählt den Erlös. Es gibt keine Kosten außer Land und Lager, deshalb ist Erlös gleich Gewinn.}
+
+\teil{2. The dual LP}
+Both constraints are $\le$ and both variables are $\ge 0$, so the recipe gives $y_1, y_2 \ge 0$ and $\ge$ constraints:
+\[
+\boxed{\begin{aligned}
+\text{(D)}\quad \min\;& 20y_1 + 100y_2 && \why{$b = (20, 100)^T$}\\
+\text{s.t.}\;& 0.4y_1 + 2.6y_2 \ge 5100 && \why{column 1 of $A$, $c_1 = 5100$}\\
+& 0.6y_1 + 1.8y_2 \ge 5800 && \why{column 2 of $A$, $c_2 = 5800$}\\
+& y_1, y_2 \ge 0 && \why{both primal constraints are $\le$}
+\end{aligned}}
+\]
+\explain{Die Spalten von (P) werden zu Zeilen von (D): Die Walnuss-Spalte $(0.4, 2.6)^T$ liefert die erste duale Nebenbedingung, die Mandel-Spalte $(0.6, 1.8)^T$ die zweite. Die Preise 5100 und 5800 wandern auf die rechten Seiten, die Kapazitäten 20 und 100 in die Zielfunktion.}
+
+\teil{3. Interpretation from the buyout artist's perspective}
+Decision variables: $y_1$ is the price in Euros the artist pays per hectare of land, $y_2$ the price in Euros per m$^3$ of storage space. These are exactly the prices he offered us.
+
+Constraints: producing 1 t of walnuts consumes 0.4 hectares and 2.6 m$^3$. Selling these resources to the artist instead earns $0.4y_1 + 2.6y_2$ Euros. His promise that we earn at least as much as by growing and selling walnuts is precisely $0.4y_1 + 2.6y_2 \ge 5100$. For almonds, selling the 0.6 hectares and 1.8 m$^3$ needed per ton earns $0.6y_1+1.8y_2$ Euros instead of the 5800 Euros from selling the ton. This gives $0.6y_1+1.8y_2\ge5800$. The prices are nonnegative, so unused resources do not reduce the buyout offer. In fact, for any feasible production plan $x$ and any feasible prices $y$, we have
+\begin{align*}
+5100x_1+5800x_2 &\le y_1(0.4x_1+0.6x_2)+y_2(2.6x_1+1.8x_2) && \why{dual constraints; $x\ge0$}\\
+&\le 20y_1+100y_2 && \why{resource limits; $y\ge0$}.
+\end{align*}
+The guarantees per ton therefore also cover the revenue from any mix of the two nuts.
+
+Objective function: buying all our resources costs him $20y_1 + 100y_2$ Euros in total. He wants to keep his promise as cheaply as possible, so he minimizes this amount. That is exactly (D).
+\[
+\boxed{\text{(D) is the artist's problem: meet the nut-revenue guarantees at minimal total buyout cost}}
+\]
+\explain{Aus unserer Sicht sind $y_1$ und $y_2$ Schattenpreise: Sie sagen, was eine zusätzliche Einheit der Ressource wert ist. Beide Nebenbedingungen von (P) sind im Optimum aktiv, und die optimalen Preise löst man aus $0.4y_1+2.6y_2=5100$ und $0.6y_1+1.8y_2=5800$: Das ergibt $y_1=\tfrac{147500}{21}\approx7023.81$ Euro pro Hektar und $y_2=\tfrac{18500}{21}\approx880.95$ Euro pro m$^3$. Der Aufkaufpreis ist dann $20y_1+100y_2=\tfrac{1600000}{7}\approx228571.43$ Euro, genau unser maximaler Nuss-Erlös bei $x_1=\tfrac{200}{7}\approx28.57$ t Walnüssen und $x_2=\tfrac{100}{7}\approx14.29$ t Mandeln. Die starke Dualität sagt: Verkaufen oder selbst produzieren ist im Optimum gleich viel wert. Das war nicht Teil der Frage, erklärt aber, warum der Aufkäufer mit seinem Minimalgebot durchkommt.}
+\explainfig{
+\begin{tikzpicture}[scale=0.13, >=stealth]
+  \draw[->] (-2,0)--(56,0) node[right]{$x_1$ (t walnuts)};
+  \draw[->] (0,-2)--(0,60) node[above]{$x_2$ (t almonds)};
+  \fill[blue!8] (0,0)--(38.46,0)--(28.57,14.29)--(0,33.33)--cycle;
+  \draw[thick,red] (50,0)--(0,33.33);
+  \node[red,anchor=west] at (30,17) {land: $0.4x_1+0.6x_2=20$};
+  \draw[thick,orange] (38.46,0)--(0,55.56);
+  \node[orange,anchor=west] at (8,47) {storage: $2.6x_1+1.8x_2=100$};
+  \fill (28.57,14.29) circle (8pt);
+  \node[anchor=west] at (31,8) {optimum $\left(\tfrac{200}{7},\tfrac{100}{7}\right)$};
+\end{tikzpicture}
+}
+
+\end{document}
