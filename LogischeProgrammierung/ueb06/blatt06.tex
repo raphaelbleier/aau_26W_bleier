@@ -1,0 +1,270 @@
+% Eine Quelle, zwei PDFs. scripts/build.sh setzt \explainmode:
+%   0 → loesung_blattNN.pdf     (Abgabe: Angabe + Schritte, schlicht)
+%   1 → erklaerung_blattNN.pdf  (identisch + \explain{} / \explainfig{})
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}          % englisches Blatt: [english]
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---- Modus ----
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+
+% ---- Gerüst (in beiden PDFs) ----
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{Exercise #1}}          % englisch: \renewcommand → Exercise
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}   % Begründung rechts: && \why{...}
+
+% ---- Nur im Erklär-PDF ----
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,
+  fonttitle=\bfseries\small,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+
+\begin{document}
+\blatttitel{Homework sheet 2}{Logic Programming (621.315), Winter semester 2026\\Raphael Bleier\\Correction: 9 December 2026}
+\aufgabe{2.1}
+\angabe{Decide whether each program is safe. For each unsafe program give a repair.}
+\teil{a: matches between friends}
+\textbf{Unsafe.} The initial choice for \texttt{a} is safe: its local \verb|Y| is bound by \verb|friend(a,Y)|. In each of the three outcome rules the named variables \verb|X,Y| occur only in the head and under default negation. In the last rule, \verb|X,Y| occur under default negation and \verb|Z| has no domain. One repair takes the given directed friendship relation as the domain of admissible pairs. Keep the facts \texttt{friend(a,b)}, \texttt{friend(a,c)}, \texttt{friend(b,a)}, \texttt{friend(c,d)} and use:
+\begin{verbatim}
+{playMatch(a,Y) : friend(a,Y)} = 1.
+win(X,Y)  :- friend(X,Y), not lose(X,Y), not draw(X,Y).
+draw(X,Y) :- friend(X,Y), not lose(X,Y), not win(X,Y).
+lose(X,Y) :- friend(X,Y), not draw(X,Y), not win(X,Y).
+{playMatch(Y,Z) : friend(Y,Z)} = 1 :- friend(X,Y), not win(X,Y).
+\end{verbatim}
+In the last rule \verb|X,Y| are now global and \verb|Z| is local. When \verb|Y| has no outgoing friendship, the exact-one choice is empty and the rule disallows a non-win for that incoming pair. This is the consequence of requiring a follow-up even when it cannot be scheduled.
+\explain{Die Angabe legt für die ungebundenen Variablen keine eigene Spielerdomäne fest. Ich nehme gerichtete Freundschaften, weil die erste Wahl dieselbe Beziehung benutzt. Wenn auch andere Paarungen erlaubt sein sollen, braucht man stattdessen eine eigene Relation für zulässige Spiele. Ein kurzer Testfall ist \texttt{friend(c,d)}: Für \texttt{d} gibt es keinen Gegner, also muss \texttt{win(c,d)} gelten.}
+\teil{b: weather and teams}
+\textbf{Unsafe.} The facts give two teams (\texttt{a}, \texttt{b}) and three weather values (\texttt{sunny}, \texttt{rainy}, \texttt{snowy}). The injury rule is safe because \verb|playerInjured(Y,X)| binds both variables, even though no injury facts are given. In the choice, \verb|W| is unbound. In the match rule the comparison and negative literals cannot bind \verb|X1,X2|, and \verb|todayWeather(sunny)| does not mention either variable. Keep the facts and use:
+\begin{verbatim}
+cannotPlay(X) :- playerInjured(Y,X).
+{todayWeather(W) : weather(W)} = 1.
+playMatch(X1,X2) :- team(X1), team(X2), todayWeather(sunny),
+                    X1 < X2, not cannotPlay(X1), not cannotPlay(X2).
+\end{verbatim}
+With no injuries, only the sunny model contains \verb|playMatch(a,b)|. The two other models have no match. The ordering excludes both self-matches and the reverse duplicate.
+\explain{Die Wahl braucht zuerst die möglichen Wetterwerte. Bei den Spielen liefern zwei positive Team-Literale die Paare. Erst dann filtert der Vergleich. Ob es Verletzungsfakten gibt, ändert die möglichen Ergebnisse, nicht die Safety der Verletzungsregel.}
+\teil{c: eligible teams}
+\textbf{Safe in clingo.} For \texttt{team(a;b)} and \texttt{playerInjured(alex,a)}, the \texttt{canPlay/1} rule binds \verb|X| via \verb|team(X)|. The literal \verb|not playerInjured(_,X)| tests whether the team has no injured player. The weather choice contains three ground atoms and selects exactly one. The final rule binds both variables through positive \texttt{canPlay/1} literals, filters by \verb|X1 < X2|, then checks \verb|not todayWeather(snowy)|. No repair is needed. The injury test can also be expressed with:
+\begin{verbatim}
+hasInjury(X) :- playerInjured(P,X).
+canPlay(X) :- team(X), not hasInjury(X).
+\end{verbatim}
+\explain{Das anonyme Argument fragt bei festem Team nach irgendeiner passenden Person. Hier bleibt nur Team \texttt{b} spielberechtigt. Mit einem einzigen Team kann die strikte Ordnung in der Spielregel nicht erfüllt werden, auch bei Sonne nicht.}
+
+\newpage
+\aufgabe{2.2}
+\angabe{Ground each program bottom-up and list the new ground rules at every step.}
+Step 0 expands the input facts or input choices. Let $D_0$ contain the resulting head atoms. At step $i\geq 1$, match positive body atoms against $D_{i-1}$, evaluate arithmetic and comparisons, and add the resulting head atoms to obtain $D_i$. Each ordinary ground rule is printed at its first appearance. I leave positive body literals and default negations in place. The result is the union of the ordinary rules and the final versions of the choices.
+\explainfig{\begin{tikzpicture}[>=stealth]
+\node (d) at (0,0) {$D_{i-1}$};
+\node (g) at (4.4,0) {passende Grundregeln};
+\node (n) at (9,0) {$D_i$};
+\draw[->] (d) -- node[above,font=\small]{Körper prüfen} (g);
+\draw[->] (g) -- node[above,font=\small]{Köpfe aufnehmen} (n);
+\end{tikzpicture}}
+\explain{Das ist die Rundenfolge der Grounding-Folien (Folien 170--174), nicht die bereits vereinfachte Ausgabe von \texttt{clingo --text}. Die Menge $D_i$ sammelt mögliche Atome. Bei einer Wahl kann ein Atom also schon in $D_i$ stehen, ohne in jedem Answer Set wahr zu sein. Ein negativer Körper entscheidet hier nicht, welche Belegung bei der Instanziierung zugelassen wird. Bei bedingten Wahlen kommen nur die passenden Elemente aus dem vorigen Schritt dazu. Eine neue Fassung ersetzt die vorige Wahl mit demselben äußeren Körper, sie ist keine zusätzliche Bedingung.}
+\newpage
+\teil{a}
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+parent(bob,anna).
+parent(bob,mark).
+parent(anna,nick).
+parent(mark,ben).
+parent(anna,eva).
+parent(eva,mike).
+\end{verbatim}
+\end{small}
+\explain{Jeder Elternfakt enthält schon zwei Namen. Weitere Annahmen über die Familie brauchen wir nicht.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+ancestor(anna,eva) :- parent(anna,eva).
+ancestor(anna,nick) :- parent(anna,nick).
+ancestor(bob,anna) :- parent(bob,anna).
+ancestor(bob,mark) :- parent(bob,mark).
+ancestor(eva,mike) :- parent(eva,mike).
+ancestor(mark,ben) :- parent(mark,ben).
+sibling(anna,mark) :- parent(bob,anna), parent(bob,mark).
+sibling(eva,nick) :- parent(anna,eva), parent(anna,nick).
+sibling(mark,anna) :- parent(bob,mark), parent(bob,anna).
+sibling(nick,eva) :- parent(anna,nick), parent(anna,eva).
+\end{verbatim}
+\end{small}
+\explain{Jede direkte Elternkante liefert einen Vorfahren. Zwei verschiedene Kinder derselben Person liefern ein Geschwisterpaar in beiden Richtungen. Nur Bob und Anna haben je zwei Kinder.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+ancestor(anna,mike) :- parent(eva,mike), ancestor(anna,eva).
+ancestor(bob,ben) :- parent(mark,ben), ancestor(bob,mark).
+ancestor(bob,eva) :- parent(anna,eva), ancestor(bob,anna).
+ancestor(bob,nick) :- parent(anna,nick), ancestor(bob,anna).
+cousins(ben,eva) :- ancestor(mark,ben), ancestor(anna,eva), sibling(mark,anna).
+cousins(ben,nick) :- ancestor(mark,ben), ancestor(anna,nick), sibling(mark,anna).
+cousins(eva,ben) :- ancestor(anna,eva), ancestor(mark,ben), sibling(anna,mark).
+cousins(nick,ben) :- ancestor(anna,nick), ancestor(mark,ben), sibling(anna,mark).
+\end{verbatim}
+\end{small}
+\explain{Die Vorfahren wachsen um Pfade der Länge zwei. Für die Cousin-Regeln sind am Eingang erst die direkten Vorfahren verfügbar. Darum kommt Ben hier mit Eva und Nick zusammen, aber noch nicht mit Mike.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+ancestor(bob,mike) :- parent(eva,mike), ancestor(bob,eva).
+cousins(ben,mike) :- ancestor(mark,ben), ancestor(anna,mike), sibling(mark,anna).
+cousins(mike,ben) :- ancestor(anna,mike), ancestor(mark,ben), sibling(anna,mark).
+\end{verbatim}
+\end{small}
+\explain{Nun reicht der Pfad von Bob bis Mike. In den Cousin-Regeln kann Anna jetzt als Vorfahrin von Mike auftreten, Mark bleibt Vorfahr von Ben.}
+\paragraph{Step 4.}
+No new rules or choice elements.
+\explain{Die neue Vorfahrenbeziehung mit Bob liefert keine Cousin-Regel: Bob steht in keinem Geschwisterpaar. Unterhalb von Mike gibt es keine weitere Kante.}
+\[\boxed{27\text{ ground rules (including input)}}\]
+\newpage
+\teil{b}
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+p(3).
+p(4).
+p(5).
+p(6).
+q(3).
+q(5).
+\end{verbatim}
+\end{small}
+\explain{Wir expandieren vier p-Fakten und zwei q-Fakten.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+num(3,3) :- q(3), p(3).
+num(3,4) :- q(3), p(4).
+num(5,3) :- q(5), p(3).
+num(5,4) :- q(5), p(4).
+num(5,5) :- q(5), p(5).
+\end{verbatim}
+\end{small}
+\explain{Für $X=3$ ist $(3+1)/2+3=5$. Also passen 3 und 4. Für $X=5$ ist $(5+1)/2+3=6$. Jetzt passen 3, 4 und 5. Der Vergleich ist strikt, die obere Grenze gehört nicht dazu.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+num(3,6) :- num(3,3), p(6).
+num(5,1) :- num(3,3).
+num(5,6) :- num(5,3), p(6).
+num(7,3) :- num(5,5).
+\end{verbatim}
+\end{small}
+\explain{Nur $Y=3$ lässt sich zu einem vorhandenen p-Wert verdoppeln. Beide Diagonalen starten zusätzlich die Regel ohne p-Test: $(3,3)$ liefert $(5,1)$ und $(5,5)$ liefert $(7,3)$.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+num(7,6) :- num(7,3), p(6).
+\end{verbatim}
+\end{small}
+\explain{Für $(7,3)$ passt die Verdopplung von 3 noch einmal. Die erste Komponente braucht dafür keinen p-Fakt.}
+\paragraph{Step 4.}
+No new rules or choice elements.
+\explain{Für $(7,6)$ gäbe die Verdopplung 12 und damit keinen p-Wert. Das Paar liegt auch nicht auf der Diagonale.}
+\[\boxed{16\text{ ground rules (including input)}}\]
+\newpage
+\teil{c}
+A choice shown again for the same outer body replaces its earlier version. The indented lines below belong to the same rule as the preceding line.
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+{p(3)}.
+{p(4)}.
+{p(5)}.
+{p(6)}.
+{q(3)}.
+{q(5)}.
+\end{verbatim}
+\end{small}
+\explain{Wir starten mit sechs möglichen Eingabeatomen. Ein Atom aus einer Wahl kann in einem Answer Set wahr sein und in einem anderen fehlen.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+num(3,3) :- q(3), p(3).
+num(3,4) :- q(3), p(4).
+num(5,3) :- q(5), p(3).
+num(5,4) :- q(5), p(4).
+num(5,5) :- q(5), p(5).
+{} = 1 :- q(3).
+{} = 1 :- q(5).
+\end{verbatim}
+\end{small}
+\explain{Die fünf Startregeln benutzen dieselben Grenzen 5 und 6 wie in Teil (b), behalten aber die Körper. Die leeren Wahlköpfe sind nur Zwischenstände; als endgültige Regeln würden sie q von 3 und q von 5 fälschlich verbieten.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+num(3,6) :- num(3,3), p(6).
+num(5,1) :- num(3,3).
+num(5,6) :- num(5,3), p(6).
+num(7,3) :- num(5,5).
+{sum(6):num(3,3); sum(7):num(3,4)} = 1 :- q(3).
+{sum(8):num(5,3); sum(9):num(5,4); sum(10):num(5,5)} = 1 :- q(5).
+\end{verbatim}
+\end{small}
+\explain{Die neuen Zahlenpaare entstehen aus den fünf Startpaaren. Für die Wahl sind bis hierhin nur die Startpaare sichtbar. Zum Beispiel liefert $(3,3)$ das Element mit Summe 6.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+num(7,6) :- num(7,3), p(6).
+q(6) :- sum(6), p(6).
+{sum(6):num(3,3); sum(7):num(3,4); sum(9):num(3,6)} = 1 :- q(3).
+{sum(6):num(5,1);
+  sum(8):num(5,3);
+  sum(9):num(5,4);
+  sum(10):num(5,5);
+  sum(11):num(5,6)} = 1 :- q(5).
+\end{verbatim}
+\end{small}
+\explain{Die Summe 6 liegt in der p-Domäne. Damit erhält q von 6 eine Herleitung. Die Wahl zu q von 5 enthält inzwischen auch $(5,1)$; das Paar kann dieselbe Summe 6 stützen.}
+\paragraph{Step 4.}
+\begin{small}
+\begin{verbatim}
+num(6,3) :- q(6), p(3).
+num(6,4) :- q(6), p(4).
+num(6,5) :- q(6), p(5).
+{} = 1 :- q(6).
+\end{verbatim}
+\end{small}
+\explain{Für $X=6$ rechnet clingo ganzzahlig: $(6+1)/2=3$. Die Grenze ist also $3+3=6$. Aus p bleiben die Werte 3, 4 und 5. Die Wahl für q von 6 ist in dieser Runde noch leer.}
+\paragraph{Step 5.}
+\begin{small}
+\begin{verbatim}
+num(6,6) :- num(6,3), p(6).
+{sum(9):num(6,3); sum(10):num(6,4); sum(11):num(6,5)} = 1 :- q(6).
+\end{verbatim}
+\end{small}
+\explain{Beim Paar $(6,3)$ passt $3+3=6$ als zweites Argument. Die drei bereits vorhandenen Paare mit erster Komponente 6 liefern die ersten Elemente der Wahl.}
+\paragraph{Step 6.}
+\begin{small}
+\begin{verbatim}
+num(8,4) :- num(6,6).
+{sum(9):num(6,3); sum(10):num(6,4); sum(11):num(6,5); sum(12):num(6,6)} = 1 :- q(6).
+\end{verbatim}
+\end{small}
+\explain{Jetzt ist $(6,6)$ gleichzeitig eine Diagonale und eine Option der Wahl. Die Diagonale führt zu $(8,4)$, die Wahl bekommt $6+6=12$.}
+\paragraph{Step 7.}
+No new rules or choice elements.
+\explain{Keine Regel erzeugt q von 7 oder q von 8, da p nur bis 6 reicht. Daher kann es für die Paare mit erster Komponente 7 oder 8 keine entsprechende Wahl geben.}
+\[\boxed{25\text{ ground rules (including input)}}\]
+\noindent\footnotesize Method: course slides \emph{Grounding} (slides 165 and 170--174) and \emph{Language}; checked against clingo 5.8.
+\end{document}

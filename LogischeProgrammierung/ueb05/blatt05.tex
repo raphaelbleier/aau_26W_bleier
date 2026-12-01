@@ -1,0 +1,302 @@
+% Eine Quelle, zwei PDFs. scripts/build.sh setzt \explainmode:
+%   0 → loesung_blattNN.pdf     (Abgabe: Angabe + Schritte, schlicht)
+%   1 → erklaerung_blattNN.pdf  (identisch + \explain{} / \explainfig{})
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}          % englisches Blatt: [english]
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---- Modus ----
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+
+% ---- Gerüst (in beiden PDFs) ----
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{Exercise #1}}          % englisch: \renewcommand → Exercise
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{(#1)}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}   % Begründung rechts: && \why{...}
+
+% ---- Nur im Erklär-PDF ----
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,
+  fonttitle=\bfseries\small,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\explainfig}[1]{\ifexplain\begin{center}#1\end{center}\fi}
+
+\begin{document}
+\blatttitel{Exercise sheet 2}{Logic Programming (621.315), Winter semester 2026\\Raphael Bleier\\Demonstration: 2 December 2026}
+\section*{Quiz}
+\begin{enumerate}
+\item \textbf{True.} The stable-model semantics of a program with variables is defined through its full ground instantiation.
+\explain{Das vollständige Grounding ersetzt die Variablen durch Grundterme. Safety ist dafür keine Voraussetzung. Sie ist eine Bedingung dafür, wie der Grounder die relevanten Belegungen findet.}
+\item \textbf{False.} The positive rule \verb|p(X) :- q(a).| does not bind \verb|X|.
+\item \textbf{True in the finite term universe of the grounding slides.} A finite program over finitely many constants has finitely many substitutions per rule. In the full language, safety alone does not imply a finite grounding. For example, \verb|p(a). p(f(X)) :- p(X).| is safe and its stable model contains \verb|p(a)|, \verb|p(f(a))|, and every further nesting. No finite ground program can support all those atoms.
+\explain{Die Folien zur naiven Instanziierung nehmen die Konstanten des Programms als Termuniversum. Unter dieser Annahme ist die Antwort wahr. Mit Funktionssymbolen kann schon ein einziger Fakt eine unendliche Folge erzeugen. Das positive Körperliteral bindet \texttt{X}, begrenzt aber nicht die Tiefe der Terme.}
+\item \textbf{True for basic bottom-up grounding.} If a positive body is contained in $D_i$, it is also contained in $D_{i+1}$ because $D_i\subseteq D_{i+1}$. Semi-naive grounding avoids that repeated work.
+\end{enumerate}
+\aufgabe{2.1}
+\angabe{Decide whether each program is safe. For each unsafe program give a repair.}
+\teil{a: siblings and only children}
+\textbf{Unsafe.} The original rules are:
+\begin{verbatim}
+sibling(X,Y) :- X != Y.
+onlychild(X) :- not sibling(X,_).
+\end{verbatim}
+In the first rule neither variable has a positive domain. In the second rule the named variable \verb|X| is unbound. Keep all five \texttt{parent/2} facts and replace the two rules by:
+\begin{verbatim}
+sibling(X,Y) :- parent(P,X), parent(P,Y), X != Y.
+child(X) :- parent(_,X).
+onlychild(X) :- child(X), not sibling(X,_).
+\end{verbatim}
+I treat the second argument of \texttt{parent/2} as the domain of children. The positive test finds the same sibling atoms for Bob and Eva, not two copies. The derived atoms of interest are:
+\begin{verbatim}
+sibling(anna,mark). sibling(mark,anna). onlychild(nick).
+\end{verbatim}
+\explain{\texttt{X != Y} filtert ein Paar, liefert aber selbst keine Paare. Wir verbinden deshalb zweimal \texttt{parent} über dieselbe Person \texttt{P}. Bei \texttt{not sibling(X,\_)} prüft clingo, ob es überhaupt ein Geschwister für das schon gebundene Kind gibt. Wer in den Fakten nur als Elternteil vorkommt, zählt hier nicht als Kind.}
+\teil{b: swapping blocks}
+\textbf{Safe in clingo.} The \texttt{on/2} facts for $(1,2),(2,3),(4,5)$ are ground. The two \texttt{above/2} rules bind all variables through \texttt{on/2} and, in the recursive rule, \texttt{above/2}. The three \texttt{swap/2} and \texttt{keep/2} rules bind both variables in a positive \texttt{swap/2} or \texttt{above/2} literal. The \texttt{swapped/1} rule also binds both variables via \texttt{swap/2}. The first constraint binds \verb|X,Y| through \texttt{above/2} and \verb|Z| through \texttt{swapped/1} before testing the inequalities. In the last constraint, \verb|:- not swapped(_).| tests the absence of every \texttt{swapped/1} atom. It has no named variable. An equivalent explicit version is:
+\begin{verbatim}
+someSwapped :- swapped(X).
+:- not someSwapped.
+\end{verbatim}
+\explain{Der Unterstrich im negierten Atom steht hier für eine Projektion. Die letzte Einschränkung verlangt also mindestens ein vertauschtes Element. Mit \texttt{someSwapped} kann man denselben Existenztest direkt hinschreiben.}
+\teil{c: assigning items to boxes}
+\textbf{Unsafe.} In the first choice, \verb|B| lacks a binding. In the label choice, \verb|L| is local and bound by \verb|label(L)|, but \verb|B| has no domain. The count constraint is safe: \verb|B| is global and \verb|I| is local. In the sum, \verb|W| is local and unbound. The first weak constraint binds \verb|B| via \texttt{assign/2}; the second uses \verb|L| as a cost without binding it. Keep the facts \texttt{item(a,5)}, \texttt{item(b,5)}, \texttt{item(c,15)}, \texttt{item(d,3)}, \texttt{item(e,2)}, boxes 1--3 and labels 5, 10, 20, 30. A repaired rule set is:
+\begin{verbatim}
+{assign(I,B) : box(B)} = 1 :- item(I,_).
+{maxWeight(B,L) : label(L)} = 1 :- box(B).
+:- #count{I : assign(I,B)} > 3, box(B).
+:- #sum{W,I : assign(I,B), item(I,W)} > L, maxWeight(B,L).
+:~ assign(_,B). [1@2,B]
+:~ maxWeight(B,L). [L@1,B]
+\end{verbatim}
+For example, put items \texttt{a,d,e} in a box labelled 10 and \texttt{b,c} in a box labelled 20. Both capacities and both item counts are valid. With these exact rules, the unused third box also gets a label (5 in an optimum). The optimum costs are $(2,35)$: two boxes are necessary for five items because each box holds at most three. The occupied labels must sum to at least 30, the total weight, and the unused label costs at least 5.
+\explain{\texttt{I} bleibt in der ersten Wahl außen gebunden. \texttt{B} läuft innerhalb dieser Wahl über die drei Boxen. In der Gewichtssumme brauchen wir die ID in der Tupelposition nach dem Gewicht: Zwei Gegenstände mit Gewicht 5 sollen zweimal zählen. In der ersten schwachen Einschränkung steht dagegen nur die Box-ID im Kostentupel. Damit kostet eine Box mit drei Gegenständen genauso 1 wie eine Box mit einem.}
+
+\newpage
+\aufgabe{2.2}
+\angabe{Ground each program bottom-up and list the new ground rules at every step.}
+Step 0 expands the input facts or input choices. Let $D_0$ contain the resulting head atoms. At step $i\geq 1$, match positive body atoms against $D_{i-1}$, evaluate arithmetic and comparisons, and add the resulting head atoms to obtain $D_i$. Each ordinary ground rule is printed at its first appearance. I leave positive body literals and default negations in place. The result is the union of the ordinary rules and the final versions of the choices.
+\explain{Das ist die Rundenfolge der Grounding-Folien (Folien 170--174), nicht die bereits vereinfachte Ausgabe von \texttt{clingo --text}. Die Menge $D_i$ sammelt mögliche Atome. Bei einer Wahl kann ein Atom also schon in $D_i$ stehen, ohne in jedem Answer Set wahr zu sein. Ein negativer Körper entscheidet hier nicht, welche Belegung bei der Instanziierung zugelassen wird. Bei bedingten Wahlen kommen nur die passenden Elemente aus dem vorigen Schritt dazu. Eine neue Fassung ersetzt die vorige Wahl mit demselben äußeren Körper, sie ist keine zusätzliche Bedingung.}
+\newpage
+\teil{a}
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+on(1,2).
+on(2,3).
+\end{verbatim}
+\end{small}
+\explain{Wir starten mit den zwei Stapelkanten. Eine Kante von 1 nach 3 steht nicht in den Fakten.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+above(1,2) :- on(1,2).
+above(2,3) :- on(2,3).
+\end{verbatim}
+\end{small}
+\explain{Die erste Above-Regel übernimmt die beiden direkten Kanten. Für die transitive Regel fehlt im Eingang dieser Runde noch jedes Above-Atom.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+above(1,3) :- on(1,2), above(2,3).
+keep(1,2) :- above(1,2), not swap(1,2).
+keep(2,3) :- above(2,3), not swap(2,3).
+swap(1,2) :- above(1,2), not keep(1,2).
+swap(2,3) :- above(2,3), not keep(2,3).
+\end{verbatim}
+\end{small}
+\explain{Jetzt passt die Zwischenstation 2: Die direkte Kante 1 nach 2 und Above von 2 nach 3 liefern Above von 1 nach 3. Die beiden direkten Paare erhalten ihre Keep- und Swap-Regeln.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+keep(1,3) :- above(1,3), not swap(1,3).
+swap(1,3) :- above(1,3), not keep(1,3).
+swap(2,1) :- swap(1,2), not above(2,1).
+swap(3,2) :- swap(2,3), not above(3,2).
+swapped(1) :- swap(1,2).
+swapped(2) :- swap(2,3).
+\end{verbatim}
+\end{small}
+\explain{Das neue Paar 1,3 erhält ebenfalls Keep und Swap. Die zuvor möglichen Swaps der direkten Paare liefern jeweils die Rückrichtung und ein Swapped-Atom für ihr erstes Argument.}
+\paragraph{Step 4.}
+\begin{small}
+\begin{verbatim}
+:- above(1,3), swap(1,3), swapped(2).
+:- above(2,3), swap(2,3), swapped(1).
+swap(1,2) :- swap(2,1), not above(1,2).
+swap(2,3) :- swap(3,2), not above(2,3).
+swap(3,1) :- swap(1,3), not above(3,1).
+swapped(1) :- swap(1,3).
+swapped(2) :- swap(2,1).
+swapped(3) :- swap(3,2).
+\end{verbatim}
+\end{small}
+\explain{Für 1,3 und 2,3 gibt es jetzt ein Swapped-Atom außerhalb des jeweiligen Paars. Für 1,2 fehlt Swapped von 3 noch am Eingang. Zwei der Rückrichtungen sind bereits wieder im positiven Körper einer Swap-Regel nutzbar. Die negierten Above-Atome bleiben dabei stehen, obwohl diese Regeln im Solver später herausfallen.}
+\paragraph{Step 5.}
+\begin{small}
+\begin{verbatim}
+:- above(1,2), swap(1,2), swapped(3).
+swap(1,3) :- swap(3,1), not above(1,3).
+swapped(3) :- swap(3,1).
+\end{verbatim}
+\end{small}
+\explain{Über Swap von 3 nach 1 kommt die letzte Rückregel hinzu. Swapped von 3 war nach Runde 4 schon möglich; damit passt nun auch die Einschränkung für das Paar 1,2. Kein Kopf vergrößert die Atomdomäne.}
+\[\boxed{26\text{ ground rules (including input)}}\]
+\newpage
+\teil{b}
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+p(1).
+p(2).
+p(3).
+p(4).
+p(5).
+p(6).
+q(2).
+q(4).
+q(6).
+\end{verbatim}
+\end{small}
+\explain{Die Schreibweisen mit Intervall und Semikolon liefern sechs p-Fakten und drei q-Fakten.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+num(4,2) :- q(4), q(2).
+num(6,2) :- q(6), q(2).
+num(6,4) :- q(6), q(4).
+\end{verbatim}
+\end{small}
+\explain{Aus den drei q-Werten bleiben genau die geordneten Paare $(4,2),(6,2),(6,4)$ mit größerem ersten Argument.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+num(4,1) :- num(4,2), p(1).
+num(5,2) :- num(4,2), p(5).
+num(6,1) :- num(6,2), p(1).
+num(6,3) :- num(6,4), p(3).
+\end{verbatim}
+\end{small}
+\explain{Für $(4,2)$ liegen sowohl $4+1=5$ als auch $2-1=1$ in p. Für $(6,2)$ fällt der erste Nachfolger $7$ aus der Domäne. Bei $(6,4)$ ist $4-1=3$ erlaubt.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+num(5,1) :- num(4,1), p(5).
+num(5,1) :- num(5,2), p(1).
+num(6,2) :- num(5,2), p(6).
+num(6,2) :- num(6,3), p(2).
+\end{verbatim}
+\end{small}
+\explain{Zwei Wege treffen sich bei $(5,1)$. Die zugehörigen Körper unterscheiden sich, deshalb behalten wir beide Regeln. Zwei weitere Regeln führen zum bereits bekannten Paar $(6,2)$.}
+\paragraph{Step 4.}
+\begin{small}
+\begin{verbatim}
+num(6,1) :- num(5,1), p(6).
+\end{verbatim}
+\end{small}
+\explain{Der Schritt von $(5,1)$ nach $(6,1)$ ist noch nicht aufgeschrieben. Er hat einen bekannten Kopf. Die p-Grenzen verhindern jeden weiteren neuen Kopf.}
+\[\boxed{21\text{ ground rules (including input)}}\]
+\newpage
+\teil{c}
+A choice shown again for the same outer body replaces its earlier version. The indented lines below belong to the same rule as the preceding line.
+\paragraph{Step 0.}
+\begin{small}
+\begin{verbatim}
+{p(1)}.
+{p(2)}.
+{p(3)}.
+{p(4)}.
+{p(5)}.
+{p(6)}.
+{q(2)}.
+{q(4)}.
+\end{verbatim}
+\end{small}
+\explain{Die p- und q-Atome sind mögliche Eingaben. Anders als in Teil (b) ist q von 6 noch nicht verfügbar.}
+\paragraph{Step 1.}
+\begin{small}
+\begin{verbatim}
+num(4,2) :- q(4), q(2).
+{} 1 :- p(1).
+{} 1 :- p(2).
+{} 1 :- p(3).
+{} 1 :- p(4).
+{} 1 :- p(5).
+{} 1 :- p(6).
+\end{verbatim}
+\end{small}
+\explain{Nur $(4,2)$ erfüllt den Vergleich. Die sechs zunächst leeren Wahlen sind Zwischenstände. Bei einer Obergrenze von eins ist eine leere Wahl immer erfüllt.}
+\paragraph{Step 2.}
+\begin{small}
+\begin{verbatim}
+num(4,1) :- num(4,2), p(1).
+num(5,2) :- num(4,2), p(5).
+{sum(7):num(4,2)} 1 :- p(4).
+\end{verbatim}
+\end{small}
+\explain{Aus $(4,2)$ entstehen die beiden Nachbarn. In der Wahl mit äußerem p von 4 kann dieses Paar jetzt die Summe $4+2+1=7$ tragen.}
+\paragraph{Step 3.}
+\begin{small}
+\begin{verbatim}
+num(5,1) :- num(4,1), p(5).
+num(5,1) :- num(5,2), p(1).
+num(6,2) :- num(5,2), p(6).
+{sum(6):num(4,1); sum(7):num(4,2)} 1 :- p(4).
+{sum(8):num(5,2)} 1 :- p(5).
+\end{verbatim}
+\end{small}
+\explain{Die neuen Paare liefern die Summe $4+1+1=6$ für p von 4 und $5+2+1=8$ für p von 5. Die numerische Rekursion schiebt die möglichen Paare weiter.}
+\paragraph{Step 4.}
+\begin{small}
+\begin{verbatim}
+num(6,1) :- num(5,1), p(6).
+num(6,1) :- num(6,2), p(1).
+q(6) :- sum(6), p(6).
+{sum(7):num(5,1); sum(8):num(5,2)} 1 :- p(5).
+{sum(9):num(6,2)} 1 :- p(6).
+\end{verbatim}
+\end{small}
+\explain{Sum von 6 und p von 6 erlauben q von 6. Für p von 5 kommt Sum von 7 hinzu; für p von 6 wird Sum von 9 über $(6,2)$ möglich.}
+\paragraph{Step 5.}
+\begin{small}
+\begin{verbatim}
+num(6,2) :- q(6), q(2).
+num(6,4) :- q(6), q(4).
+{sum(8):num(6,1); sum(9):num(6,2)} 1 :- p(6).
+\end{verbatim}
+\end{small}
+\explain{Das neue q von 6 bindet jetzt den ersten Wert der Startregel. Es entstehen Regeln für $(6,2)$ und $(6,4)$. Das erste Paar war über einen anderen Körper schon möglich.}
+\paragraph{Step 6.}
+\begin{small}
+\begin{verbatim}
+num(6,3) :- num(6,4), p(3).
+{sum(8):num(6,1); sum(9):num(6,2); sum(11):num(6,4)} 1 :- p(6).
+\end{verbatim}
+\end{small}
+\explain{Aus $(6,4)$ und p von 3 kommt $(6,3)$. Das Paar $(6,4)$ selbst ergänzt die Wahl für p von 6 um $6+4+1=11$.}
+\paragraph{Step 7.}
+\begin{small}
+\begin{verbatim}
+num(6,2) :- num(6,3), p(2).
+{sum(8):num(6,1); sum(9):num(6,2); sum(10):num(6,3); sum(11):num(6,4)} 1 :- p(6).
+\end{verbatim}
+\end{small}
+\explain{Über $(6,3)$ kommt noch eine Herleitung von $(6,2)$ und das Wahlelement mit Summe 10 hinzu. Dessen Kopf war vorher noch nicht möglich.}
+\paragraph{Step 8.}
+No new rules or choice elements.
+\explain{Die letzte neue Summe 10 liegt außerhalb der p-Domäne. Daher startet keine neue q-Regel. Die drei leeren Wahlen für p von 1, 2 und 3 kann man als erfüllte Regeln weglassen.}
+\[\boxed{27\text{ ground rules (including input)}}\]
+\noindent\footnotesize Method: course slides \emph{Grounding} (slides 165 and 170--174) and \emph{Language}; checked against clingo 5.8.
+\end{document}
