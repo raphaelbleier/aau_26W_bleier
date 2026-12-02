@@ -15,7 +15,7 @@ Meine Lösungen zu den Übungen im Wintersemester 2026/27 an der Universität Kl
 | Linear Optimization | 311.160 | [LinearOptimization](LinearOptimization) | 9 | Blatt 1 bis 9 gelöst; Blatt 9 behandelt gemischte Vorzeichen, komplementären Schlupf und Ressourcenpreise. Abgabe und Kreuzeln bis 07.12.2026, 12:00. |
 | Web-Technologien UE | 621.901 | [WebTechnologienUE](WebTechnologienUE) | 8 | Blätter 1 bis 8 gelöst, Projekt-Präsentation offen |
 | Rechnernetze UE | 621.801/621.802 | [Rechnernetze](Rechnernetze) | 9 | Blatt 1 bis 9 gelöst. Blatt 5 und 6 haben je nach Gruppe unterschiedliche Moodle-Fristen (siehe Kursübersicht). Bei Blatt 9 zeigt Moodle für Alkhateeb ein abweichendes Jahr. |
-| Logische Programmierung | 621.315 | [LogischeProgrammierung](LogischeProgrammierung) | 6+1 | Fünf Blätter mit Lösungs- und Erklär-PDF, darunter Exercise und Homework 2 zu Safety und Bottom-up-Grounding. Dazu Hitori als ASP-Encoding. Project 1 (Starlight): Abgabe 8.12.2026. |
+| Logische Programmierung | 621.315 | [LogischeProgrammierung](LogischeProgrammierung) | 7+1 | Sechs Blätter mit Lösungs- und Erklär-PDF, zuletzt zwei Zusatzaufgaben zu Bottom-up-Grounding und Safety. Dazu Hitori als ASP-Encoding. Project 1 (Starlight): Abgabe 8.12.2026. |
 | Informationssicherheitsmanagement | 622.760 | [Informationssicherheitsmanagement](Informationssicherheitsmanagement) | 1 | Gruppenarbeit 1, Privatklinik Annabichl GmbH, Gehirn-OPs; Folien und Erklärung; Abgabe 03.11.2026, 23:59, noch nicht in Moodle |
 
 ## Struktur

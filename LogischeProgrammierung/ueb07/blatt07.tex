@@ -1,0 +1,91 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\providecommand{\explainmode}{0}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,title={Erklärung}}
+\newcommand{\explain}[1]{\ifnum\explainmode=1\begin{erklbox}#1\end{erklbox}\fi}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\begin{document}
+\begin{center}
+{\Large Grounding and safety}\\Logic Programming (621.315)\quad Raphael Bleier
+\end{center}
+\section*{Grounding exercise 1}
+\angabe{Ground the program bottom-up and show the new rules in each step. The four input rules are:}
+\begin{verbatim}
+a(Y) :- b(X), e(X,Y), not f(Y).
+b(Y) :- a(X), e(X,Y).
+c(X) :- a(X), b(X).
+d(X) :- b(X), not a(X), not e(X,_).
+\end{verbatim}
+Use the heads available at the end of the previous round to match positive body literals. Remove candidates blocked by the extensional facts for \texttt{f/1} and \texttt{e/2}, but keep the body of each rule that survives. In particular, \verb|not e(x,_)| tests for the absence of an outgoing edge from \texttt{x}.
+
+\paragraph{Step 0.} The eight ground facts are:
+\begin{verbatim}
+a(1). b(2). f(5).
+e(1,2). e(2,2). e(2,3). e(2,5). e(3,4).
+\end{verbatim}
+\paragraph{Step 1.} Join \texttt{b(2)} with the three edges out of 2 and \texttt{a(1)} with the only edge out of 1.
+\begin{verbatim}
+a(2) :- b(2), e(2,2), not f(2).
+a(3) :- b(2), e(2,3), not f(3).
+b(2) :- a(1), e(1,2).
+\end{verbatim}
+The edge $(2,5)$ gives no rule for \texttt{a(5)} because \texttt{f(5)} is a fact. There is no common input argument of \texttt{a} and \texttt{b}, and 2 has outgoing edges, so no \texttt{c} or \texttt{d} rule is added.
+\explain{Die Fakten sind der Startpunkt. Eine neue Regel zählt auch dann, wenn ihr Kopf schon da ist. Das passiert mit \texttt{b(2)}: Die Regel aus \texttt{a(1)} ist neu, obwohl \texttt{b(2)} bereits ein Fakt ist.}
+
+\paragraph{Step 2.} The new \texttt{a} heads are 2 and 3. Use their outgoing edges. The available \texttt{a} and \texttt{b} heads share argument 2.
+\begin{verbatim}
+b(2) :- a(2), e(2,2).
+b(3) :- a(2), e(2,3).
+b(5) :- a(2), e(2,5).
+b(4) :- a(3), e(3,4).
+c(2) :- a(2), b(2).
+\end{verbatim}
+\explain{\texttt{f(5)} sperrt nur die \texttt{a}-Regel. Die \texttt{b}-Regel enthält keinen solchen Test. Deshalb kommt hier \texttt{b(5)} dazu.}
+
+\newpage
+\paragraph{Step 3.} Of the new \texttt{b} arguments, only 3 has an outgoing edge. The new common argument is 3. Both 4 and 5 have no outgoing edge.
+\begin{verbatim}
+a(4) :- b(3), e(3,4), not f(4).
+c(3) :- a(3), b(3).
+d(4) :- b(4), not a(4), not e(4,_).
+d(5) :- b(5), not a(5), not e(5,_).
+\end{verbatim}
+\explain{Für \texttt{d(4)} bleibt \texttt{not a(4)} im Körper. Die neue Regel mit Kopf \texttt{a(4)} kommt erst in derselben Runde dazu. Beim Auswerten des fertigen Programms ist \texttt{a(4)} wahr, also wird \texttt{d(4)} nicht abgeleitet.}
+
+\paragraph{Step 4.} The only new \texttt{a} head is 4. It has no outgoing edge, but \texttt{b(4)} is already available.
+\begin{verbatim}
+c(4) :- a(4), b(4).
+\end{verbatim}
+\paragraph{Step 5.} No new rule. No body uses a \texttt{c} or \texttt{d} atom. The fixpoint has been reached.
+\[
+\boxed{8+3+5+4+1=21\text{ retained ground rules, including facts}}
+\]
+As a check, the unique stable model adds \texttt{a(2), a(3), a(4), b(3), b(4), b(5), c(2), c(3), c(4), d(5)} to the input facts. \texttt{d(4)} is blocked by \texttt{a(4)}.
+
+\newpage
+\section*{Safety exercise 1}
+\angabe{Decide whether the assignment program is safe. If needed, suggest repairs. The given people are Alice, Bob and Charlie, only Alice is senior, and the tasks are design and coding.}
+\begin{verbatim}
+junior(X) :- not senior(X).
+1 { assign(T,X) : person(X) } 1 :- task(T).
+:- assign(T1,X), assign(T2,X), T1 != T2.
+unassigned(X) :- not assign(_,X).
+\end{verbatim}
+The first and last rules are unsafe: \texttt{X} appears in the head and under default negation, with no positive body literal to bind it. In the choice, \texttt{T} is global and bound by \texttt{task(T)}. The local \texttt{X} is bound by the choice condition \texttt{person(X)}. In the constraint, the two positive \texttt{assign} literals bind \texttt{T1}, \texttt{T2} and \texttt{X}. The inequality just filters out identical tasks.
+\explain{Beim Grounding braucht jede benannte Variable eine endliche Menge möglicher Werte. \texttt{not senior(X)} beantwortet eine Frage über eine bestimmte Person, liefert aber selbst keine Person. Bei der Wahl kommt \texttt{T} von außen. \texttt{X} wird für jedes Wahlelement innerhalb der geschweiften Klammern gebunden.}
+
+Keep the facts, the choice and the constraint. Replace only the first and last rules:
+\begin{verbatim}
+junior(X) :- person(X), not senior(X).
+unassigned(X) :- person(X), not assign(_,X).
+\end{verbatim}
+\texttt{person(X)} now binds \texttt{X} in both rules. With \texttt{X} fixed, the anonymous first argument tests for any task assigned to that person. The two tasks must go to different people. Thus there are $3\cdot2=6$ stable models, with Bob and Charlie junior in each and exactly one person unassigned. For instance, assigning design to Alice and coding to Bob leaves Charlie unassigned.
+\explain{\texttt{unassigned} prüft, ob die Person gar keine Aufgabe hat. Es reicht nicht, eine einzelne Aufgabe zu finden, die sie nicht hat. Das wäre bei zwei verschiedenen Aufgaben auch für Alice und Bob wahr und würde daher die falschen Personen liefern.}
+\[\boxed{\text{Unsafe as given; both repaired rules are safe.}}\]
+\end{document}

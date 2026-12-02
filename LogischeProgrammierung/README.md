@@ -10,6 +10,7 @@ Die Blätter aus der LV 621.315 im Wintersemester 2026/27 sind nach Veröffentli
 | [Hitori](ueb04) | ASP-Encoding: schwarze Nachbarn, eindeutige weiße Werte und Zusammenhang | Tutorium, kein Abgabetermin genannt | [Encoding](ueb04/hitori.lp) | [README](ueb04/README.md) |
 | [Exercise sheet 2](ueb05) | Safety, Boxzuordnung und Bottom-up-Grounding | Vorführung 02.12.2026, keine Uhrzeit genannt | [PDF](ueb05/loesung_blatt05.pdf) | [PDF](ueb05/erklaerung_blatt05.pdf) |
 | [Homework sheet 2](ueb06) | Safety, Verwandtschaft und Grounding rekursiver Wahlen | Korrektur 09.12.2026, keine Uhrzeit genannt | [PDF](ueb06/loesung_blatt06.pdf) | [PDF](ueb06/erklaerung_blatt06.pdf) |
+| [Grounding and safety](ueb07) | Bottom-up-Grounding in Runden und Reparatur unsicherer Regeln | kein Abgabetermin genannt | [PDF](ueb07/loesung_blatt07.pdf) | [PDF](ueb07/erklaerung_blatt07.pdf) |
 | [Project 1: Starlight](project1) | ASP-Encoding für das Starlight-Puzzle | Abgabe 8.12.2026, 23:59; Zwischenstand 11.11.2026 nach der Kurs-Session | [Encoding](project1/starlight.lp) | [README](project1/README.md) |
 
 Vorführung und Korrektur sind keine Moodle-Uploadfristen. Die ersten Blätter verwenden Redukt-Proben, Exercise und Homework 2 listen die Grounding-Runden auf. Die Erklär-PDFs ergänzen deutsche Hinweise direkt bei den Schritten. Lösung und Erklärung stammen jeweils aus derselben LaTeX-Quelle.
