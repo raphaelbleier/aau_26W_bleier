@@ -5,6 +5,7 @@ Privatklinik Annabichl GmbH, Klagenfurt. Gruppe 1: Bleier, Bugelnig, Lugger, Mel
 | Datei | Inhalt |
 |---|---|
 | [BIA_Annabichl.xlsx](BIA_Annabichl.xlsx) | Abgabeversion: Moodle-Vorlage BIA_V0.0 befüllt, alle Formeln der Vorlage unverändert, dazu das Blatt „Kontext und Quellen“ |
+| [Gruppenarbeit4_Business_Impact_Analyse.pdf](Gruppenarbeit4_Business_Impact_Analyse.pdf) | Die fünf Folien als PDF (Export des Artifacts) |
 | [praesentation/](praesentation) | Quelldateien der fünf Folien (Claude-Artifact „Privatklinik Annabichl – Business Impact Analyse“), Quellen in den Sprechernotizen |
 | [reports/BIA Kontext Österreich EU.md](reports/BIA%20Kontext%20%C3%96sterreich%20EU.md) | Recherchebericht zum nationalen und internationalen Rahmen |
 | [research_notes/](research_notes) | Rohnotizen der Recherche mit Quellen, dazu `verifikation_*.md`: jede Zahl gegen Primärquelle geprüft (06.12.2026) |
