@@ -1,0 +1,76 @@
+<section id="matrix" class="content" data-transition="fade">
+  <div class="topbar">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-label="Logo Privatklinik Annabichl" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="28.5" fill="none" stroke="#1F4E79" stroke-width="3" />
+        <polyline points="19,50 32,15 45,50" fill="none" stroke="#1F4E79" stroke-width="4.5" stroke-linejoin="miter" />
+        <line x1="3.5" y1="38" x2="60.5" y2="38" stroke="#1F4E79" stroke-width="2.5" />
+      </svg>
+      <p class="brandname">Annabichl <span>Privatklinik</span></p>
+    </div>
+    <p class="pageno">Business Impact Analyse <b>03</b> / 05</p>
+  </div>
+  <p class="foot note"><b>Skala der Vorlage:</b> 2 gering, 3 mittel, 4 hoch, 5 sehr hoch. Eine 5 in einer Kategorie zählt 18 Punkte und reicht für „sehr hoch“.</p>
+  <h2 class="title">Der OP ist nach vier Stunden kritisch, die Verwaltung nach einem Tag</h2>
+  <div style="display: flex; flex-direction: column">
+    <div class="row heat" style="border-top: none; padding: 0 0 4px">
+      <p class="head"></p>
+      <p class="grp" style="grid-column: span 4">Ausfall der gesamten IT</p>
+      <p class="grp" style="grid-column: span 4">Datenverlust (Backup fällt aus)</p>
+      <p class="grp">Offen-<br />legung</p>
+      <p class="grp">Mani-<br />pulation</p>
+    </div>
+    <div class="row heat" style="border-top: none; padding: 4px 0 8px">
+      <p class="head"></p>
+      <p class="head" style="text-align: center">4 h</p>
+      <p class="head" style="text-align: center">24 h</p>
+      <p class="head" style="text-align: center">72 h</p>
+      <p class="head" style="text-align: center">1 Wo.</p>
+      <p class="head" style="text-align: center">4 h</p>
+      <p class="head" style="text-align: center">24 h</p>
+      <p class="head" style="text-align: center">72 h</p>
+      <p class="head" style="text-align: center">1 Wo.</p>
+      <p class="head" style="text-align: center">C</p>
+      <p class="head" style="text-align: center">I</p>
+    </div>
+    <div class="row heat in" style="--i: 0">
+      <p class="rowlabel">Neurochirurgie und OP</p>
+      <p class="lv k4">4</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+    </div>
+    <div class="row heat last in" style="--i: 1">
+      <p class="rowlabel">Administration und Abrechnung</p>
+      <p class="lv k1">2</p>
+      <p class="lv k4">4</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k1">2</p>
+      <p class="lv k4">4</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+      <p class="lv k5">5</p>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding-top: 16px">
+    <div class="in" style="--i: 2; display: flex; flex-direction: column; gap: 8px">
+      <h3 class="rowlabel">OP: Personen treiben die Bewertung</h3>
+      <p class="small">Die Navigation braucht das MRT vom Vortag. Ohne Bilder, Befunde und Medikation sind Patienten schon nach 4 h gefährdet (Personen 4). Ransomware erhöht die Sterblichkeit stationärer Patienten um 34 bis 38&nbsp;%.</p>
+    </div>
+    <div class="in" style="--i: 3; display: flex; flex-direction: column; gap: 8px">
+      <h3 class="rowlabel">Verwaltung: Finanzen und Recht treiben sie</h3>
+      <p class="small">Ohne Aufnahme startet das OP-Programm des Folgetags nicht (Finanzen 4 ab 24 h). Verlorene Personendaten sind selbst eine meldepflichtige Datenpanne nach DSGVO Art. 33 (Recht 4).</p>
+    </div>
+  </div>
+  <aside>
+    So liest man die Tabelle: Jede Zahl ist die Gesamtauswirkung, die die Vorlage aus den sechs Kategorien Reputation, Markt, Finanzen, Governance, Recht und Personen berechnet. Jede 3 zählt 3 Punkte, jede 4 zählt 9, jede 5 zählt 18. Ab 3 Punkten mittel, ab 9 hoch, ab 18 sehr hoch. Die Einzelwerte und Begründungen stehen in der Excel in Spalte „Ergänzende Beschreibung“. OP, Ausfall 4 h: alle Kategorien gering bis mittel, aber Personen 4, weil eine laufende Gehirn-OP ohne Bilddaten nicht weitergeführt werden kann; das ergibt 12 Punkte, also hoch, und die Vorlage setzt den RTO damit auf 4 h. Ab 24 h Ausfall ist Personen 5: Ein Umleiten an ein anderes Haus ist für Patienten riskant, das zeigt Düsseldorf 2020. Datenverlust 4 h im OP: verlorene OP-Einträge und Medikationsänderungen, deshalb RPO unter 4 h. Verwaltung: Papieraufnahme trägt die ersten Stunden, alles gering. Ab 24 h fehlen Aufnahme, e-Card-Prüfung und Kostenübernahme für den nächsten OP-Tag, das kostet rund 36.000 € Umsatz je OP-Tag (9 Mio. € Jahresumsatz aus GA2). Datenverlust 24 h: BAO § 132 verlangt sieben Jahre vollständige Belege, K-KAO § 34 vollständige Aufnahmedaten, und nicht wiederherstellbare Personendaten sind eine Verletzung der Verfügbarkeit nach DSGVO Art. 4 Z 12 und Art. 32 Abs. 1 lit. c, meldepflichtig binnen 72 h. Vertraulichkeit und Integrität sind in beiden Abteilungen sehr hoch, weil auch die Abrechnung Diagnosecodes hält (Klasse 4 aus GA3). Studie: McGlave, Neprash, Nikpay, University of Minnesota, 2023, US-Medicare-Daten 2016 bis 2021.
+  </aside>
+</section>

@@ -1,0 +1,48 @@
+<section id="ergebnis" class="content" data-transition="fade">
+  <div class="topbar">
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" aria-label="Logo Privatklinik Annabichl" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="28.5" fill="none" stroke="#1F4E79" stroke-width="3" />
+        <polyline points="19,50 32,15 45,50" fill="none" stroke="#1F4E79" stroke-width="4.5" stroke-linejoin="miter" />
+        <line x1="3.5" y1="38" x2="60.5" y2="38" stroke="#1F4E79" stroke-width="2.5" />
+      </svg>
+      <p class="brandname">Annabichl <span>Privatklinik</span></p>
+    </div>
+    <p class="pageno">Business Impact Analyse <b>04</b> / 05</p>
+  </div>
+  <p class="foot note"><b>RPO zählt ab dem letzten geprüften Stand,</b> der sich wirklich zurückspielen lässt. Bei 95 % der Ransomware-Fälle im Gesundheitswesen versuchten die Täter, auch das Backup zu treffen (Sophos 2024).</p>
+  <h2 class="title">Daraus folgen die Wiederanlauf- und Datenverlustziele</h2>
+  <div style="display: flex; flex-direction: column">
+    <div class="row res" style="border-top: none; padding: 0 0 8px">
+      <p class="head">Abteilung</p>
+      <p class="head">RTO</p>
+      <p class="head">RPO</p>
+      <p class="head">CI-Sensitivität</p>
+      <p class="head">Was wir dafür brauchen</p>
+    </div>
+    <div class="row res in" style="--i: 0">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p class="rowlabel">Neurochirurgie und OP</p>
+        <p class="pill k5">Bewertung sehr hoch</p>
+      </div>
+      <p class="big hot">4 h</p>
+      <p class="big hot">&lt; 4 h</p>
+      <p class="pill k5">sehr hoch</p>
+      <p class="cell">Papier-Notbetrieb und lokale Bildkopie für den OP-Tag. PACS, KIS und Navigation binnen 4 h zurück. Offline-Backup, Restore jährlich üben.</p>
+    </div>
+    <div class="row res last in" style="--i: 1">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <p class="rowlabel">Administration und Abrechnung</p>
+        <p class="pill k4">Bewertung hoch</p>
+      </div>
+      <p class="big">24 h</p>
+      <p class="big">&lt; 24 h</p>
+      <p class="pill k5">sehr hoch</p>
+      <p class="cell">Papieraufnahme mit Nacherfassung. Tägliches geprüftes Backup in der EU. Behandlungsdaten folgen dem OP-Ziel.</p>
+    </div>
+  </div>
+  <p class="small in" style="--i: 2">Der RTO gilt für den Notbetrieb des Kernprozesses, nicht für die ganze IT. Die vollständige Wiederherstellung dauerte in Irland 130 Tage und in Antwerpen drei Wochen. Die Vorlage warnt bei beiden Abteilungen: Ein RPO von 24 h oder weniger ist technisch teuer.</p>
+  <aside>
+    Herleitung nach der Formel der Vorlage. RTO: Die Bewertung ist „sehr hoch“, wenn die Gesamtauswirkung bei 4 h Ausfall mindestens hoch ist, dann gilt RTO 4 h. Im OP liegt sie bei 4 h schon auf hoch (12 Punkte). In der Verwaltung erst bei 24 h (9 Punkte), daher Bewertung hoch und RTO 24 h. RPO: die erste Verlustdauer, deren Gesamtauswirkung mindestens hoch ist. OP: bereits 4 h, also RPO unter 4 h. Verwaltung: 24 h, also unter 24 h. CI-Sensitivität: die höhere der Gesamtstufen aus Vertraulichkeit und Integrität, in beiden Abteilungen sehr hoch. Das passt zu GA3: Krankengeschichte, Bilder und Abrechnung mit Diagnosen sind Klasse 4 oder 5. Was hinter den Maßnahmen steckt: lokale Bildkopie und Notbetrieb im Saal stehen schon im Aktionsplan aus GA1, MA-01 (Ransomware) und MA-04 (Fernwartung) aus GA2 decken Backup und Zugänge ab. Unveränderliches Offline-Backup, weil laut Sophos State of Ransomware in Healthcare 2024 bei 95 % der Angriffe versucht wurde, Backups zu kompromittieren. Backups und Abrechnung in der EU, weil das EU-US Data Privacy Framework zwar gilt (Klage Latombe am 3.9.2025 abgewiesen), das Rechtsmittel C-703/25 P beim EuGH aber anhängig ist. Irland: HSE, Conti 2021, 130 Tage bis 99 % der Anwendungen wieder liefen, Kosten 51 Mio. € im ersten Jahr (Comptroller and Auditor General 2022). Antwerpen: AZ Monica 2026, elektronische Akte nach drei Wochen zurück. Gesundheit ist laut IBM Cost of a Data Breach 2025 mit 7,42 Mio. USD je Vorfall die teuerste Branche.
+  </aside>
+</section>

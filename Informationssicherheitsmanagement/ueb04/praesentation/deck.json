@@ -1,0 +1,23 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-06T14:45:07Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Privatklinik Annabichl – Business Impact Analyse",
+  "order": ["cover", "kontext", "matrix", "ergebnis", "fragen"],
+  "cover": "cover",
+  "sections": {
+    "s1": { "description": "Einstieg: Gruppenarbeit 4 der Privatklinik Annabichl", "start": "cover" },
+    "s2": { "description": "Rahmen: was national und international für die BIA gilt", "start": "kontext" },
+    "s3": { "description": "Bewertung: Gesamtauswirkung je Szenario für beide Abteilungen", "start": "matrix" },
+    "s4": { "description": "Ergebnis: RTO, RPO und CI-Sensitivität mit Folgerungen", "start": "ergebnis" },
+    "s5": { "description": "Abschluss und Fragen", "start": "fragen" }
+  },
+  "faces": {
+    "instrument-sans": {
+      "family": "Instrument Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+    }
+  },
+  "designSystems": []
+}
