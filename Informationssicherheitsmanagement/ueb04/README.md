@@ -7,7 +7,7 @@ Privatklinik Annabichl GmbH, Klagenfurt. Gruppe 1: Bleier, Bugelnig, Lugger, Mel
 | [BIA_Annabichl.xlsx](BIA_Annabichl.xlsx) | Abgabeversion: Moodle-Vorlage BIA_V0.0 befüllt, alle Formeln der Vorlage unverändert, dazu das Blatt „Kontext und Quellen“ |
 | [praesentation/](praesentation) | Quelldateien der fünf Folien (Claude-Artifact „Privatklinik Annabichl – Business Impact Analyse“), Quellen in den Sprechernotizen |
 | [reports/BIA Kontext Österreich EU.md](reports/BIA%20Kontext%20%C3%96sterreich%20EU.md) | Recherchebericht zum nationalen und internationalen Rahmen |
-| [research_notes/](research_notes) | Rohnotizen der Recherche mit Quellen |
+| [research_notes/](research_notes) | Rohnotizen der Recherche mit Quellen, dazu `verifikation_*.md`: jede Zahl gegen Primärquelle geprüft (06.12.2026) |
 | [Angabe_Gruppenarbeiten.pdf](Angabe_Gruppenarbeiten.pdf) | Angabe, GA4 auf Seite 9 |
 
 ## Was bewertet wird
@@ -32,6 +32,6 @@ Bei der letzten Abgabe fehlte der internationale Kontext. Deshalb steht er diesm
 - EU: NIS2 Art. 21 (Backup, Disaster Recovery) und Art. 23 (Meldung 24 h, 72 h, ein Monat), DSGVO Art. 9, 32 bis 34 und 83, EHDS ab 26.3.2027, EU-Aktionsplan für Krankenhäuser vom 15.1.2025, MDR für die Medizingeräte.
 - Österreich: NISG 2026, in Kraft seit 1.10.2026. Mit 36 Mitarbeitenden und rund 9 Mio. € Umsatz liegt die Klinik unter der Schwelle von § 25 und nimmt das Gesetz freiwillig als Maßstab. Dazu DSG, BAO § 132, PRIKRAF-G und RKEG.
 - Kärnten: K-KAO § 34 (Krankengeschichte 30 Jahre), ÄrzteG §§ 51 und 54. Lokaler Vorfall: Land Kärnten 2022 (BlackCat).
-- Vorfälle als Beleg für die Stufen: Neuss 2016, Düsseldorf 2020, HSE Irland 2021, Vastaamo 2020, Barcelona 2023, Synnovis London 2024, Change Healthcare 2024, AZ Monica Antwerpen 2026, dazu die Mortalitätsstudie der University of Minnesota (2023).
+- Vorfälle als Beleg für die Stufen: Neuss 2016, Düsseldorf 2020, HSE Irland 2021, Vastaamo 2020, Barcelona 2023, Synnovis London 2024, Change Healthcare 2024, AZ Monica Antwerpen 2026, dazu die Mortalitätsstudie der University of Minnesota (Neprash, McGlave, Nikpay, AEJ: Economic Policy 2026).
 
 Die Bewertungen sind Annahmen für ein fiktives Unternehmen, keine Messwerte. Ansprechpartner sind Funktionen.
