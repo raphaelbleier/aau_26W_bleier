@@ -1,0 +1,264 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\allowdisplaybreaks[2]
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\aufgabe}[1]{\section*{Exercise #1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\teil}[1]{\subsection*{#1}}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\begin{document}
+\begin{center}
+{\Large Exercise sheet 10}\\
+Linear Optimization (311.160), WS 2026/27\\
+Raphael Bleier \qquad 14 December 2026
+\end{center}
+
+\ifexplain
+\section*{Classroom task 10.1 (Exercise 8.2 revisited)}
+\angabe{For $\min\{c^\top x: Ax\le b,\ x\ge0\}$, illustrate why $Ax\le b$ gives $y\le0$ in the dual.}
+\explain{Bei einer Minimierung sucht das Dual eine untere Schranke. Dafür brauchen wir $b^\top y\le y^\top Ax$. Jede Zeile startet aber mit $(Ax)_i\le b_i$. Multipliziert man diese Zeile mit einem negativen $y_i$, dreht sich das Zeichen in die Richtung, die wir für die untere Schranke brauchen. Bei $y_i=0$ sind beide Seiten null.}
+Convert the primal to $\max\{(-c)^\top x:Ax\le b,\ x\ge0\}$. Its dual is $\min\{b^\top u:A^\top u\ge-c,\ u\ge0\}$ by the maximization recipe. Negate the objective value to return to the original minimization problem:
+\begin{align*}
+\max\;&-b^\top u &&\why{negate the dual objective}\\
+\text{s.t.}\;&A^\top u\ge -c,
+\qquad u\ge0. &&\why{keep the feasible set}
+\end{align*}
+Set $y=-u$. The objective becomes $b^\top y$; the constraints transform as follows:
+\begin{align*}
+A^\top u &\ge -c &&\why{dual constraint in $u$}\\
+-A^\top y &\ge -c &&\why{substitute $u=-y$}\\
+A^\top y &\le c &&\why{$|\,\cdot(-1)$}\\
+-u &\le0 &&\why{multiply $u\ge0$ by $-1$}\\
+y &\le0 &&\why{$y=-u$}
+\end{align*}
+For feasible $x$ and $y$, $b^\top y\le y^\top Ax\le c^\top x$. The first inequality uses $y\le0$ and $Ax\le b$; the second uses $x\ge0$ and $A^\top y\le c$.
+\[\boxed{\max\{b^\top y:A^\top y\le c,\ y\le0\}}\]
+\fi
+
+\aufgabe{10.1 (Simplifying an LP)}
+\angabe{Maximize $x_1+5x_2+3x_3$ subject to $x_1+2x_2+x_3=3$, $2x_1-x_2=4$ and $x_1,x_2,x_3\ge0$. (1) Use only inequalities. (2) Dualize that formulation. (3) Reduce the dual from four variables $y_i$ to two variables $z_1,z_2$ and state what changes.}
+\teil{1. Inequality form}
+For any real $u,v$, $u=v$ holds if and only if $u\le v$ and $u\ge v$. Multiplying the second inequality by $-1$ gives $-u\le-v$. This applies to each of the two equations.
+\explain{Eine Ungleichung allein lässt Abweichungen in eine Richtung zu. Das zweite Zeichen verbietet die Abweichung in die andere Richtung. Beide Schranken zusammen lassen nur den Wert aus der Gleichung zu.}
+\[
+\boxed{\begin{aligned}
+\max\;&x_1+5x_2+3x_3\\
+\text{s.t.}\;&x_1+2x_2+x_3\le3,\\
+&-x_1-2x_2-x_3\le-3,\\
+&2x_1-x_2\le4,\\
+&-2x_1+x_2\le-4,\\
+&x_1,x_2,x_3\ge0.
+\end{aligned}}
+\]
+
+\teil{2. Dual of the inequality form}
+Let the row order be the first equation's positive and negative copies, then the second equation's positive and negative copies. The four $\le$ rows give $y_i\ge0$. The three nonnegative primal variables give three $\ge$ constraints. Reading the right-hand sides and then the columns gives
+\[
+\boxed{\begin{aligned}
+\min\;&3y_1-3y_2+4y_3-4y_4 &&\why{primal right-hand sides}\\
+\text{s.t.}\;&y_1-y_2+2y_3-2y_4\ge1 &&\why{column for $x_1$}\\
+&2y_1-2y_2-y_3+y_4\ge5 &&\why{column for $x_2$}\\
+&y_1-y_2\ge3 &&\why{column for $x_3$}\\
+&y_1,y_2,y_3,y_4\ge0. &&\why{four primal $\le$ rows}
+\end{aligned}}
+\]
+\explain{Jede duale Nebenbedingung liest eine Spalte des primalen LP. In der Spalte von $x_3$ stehen nur in den ersten beiden Zeilen von null verschiedene Zahlen: $1$ und $-1$. Deshalb kommen dort weder $y_3$ noch $y_4$ vor.}
+
+\teil{3. Two-variable dual}
+Set $z_1=y_1-y_2$ and $z_2=y_3-y_4$. The left-hand sides of the three constraints become $z_1+2z_2$, $2z_1-z_2$ and $z_1$, respectively, by substitution. For the objective,
+\begin{align*}
+3y_1-3y_2+4y_3-4y_4 &=3(y_1-y_2)+4(y_3-y_4) &&\why{factor each pair}\\
+&=3z_1+4z_2. &&\why{substitute $z_1,z_2$}
+\end{align*}
+Conversely, for any real $z_1,z_2$, choose
+\begin{align*}
+(y_1,y_2)&=(\max\{z_1,0\},\max\{-z_1,0\}) &&\why{split $z_1$ by sign}\\
+(y_3,y_4)&=(\max\{z_2,0\},\max\{-z_2,0\}) &&\why{split $z_2$ by sign}
+\end{align*}
+Each pair is nonnegative. For $t\ge0$, $\max\{t,0\}-\max\{-t,0\}=t-0=t$. For $t<0$, the difference is $0-(-t)=t$. Applying this to $t=z_1$ and $t=z_2$ recovers both differences. Thus feasibility and objective values are preserved in both directions.
+\explain{Obwohl die vier $y$ nichtnegativ sind, können die Differenzen jedes Vorzeichen haben. Ein negatives $z_2$ entsteht etwa mit $y_3=0$ und $y_4=-z_2$. Beim Zurückrechnen muss man also nicht raten, wie man ein $z$ auf die beiden $y$ aufteilt.}
+\[
+\boxed{\begin{aligned}
+\min\;&3z_1+4z_2\\
+\text{s.t.}\;&z_1+2z_2\ge1,\\
+&2z_1-z_2\ge5,\\
+&z_1\ge3,\\
+&z_1,z_2\text{ free}.
+\end{aligned}}
+\]
+This is the dual of the original equality formulation: each equality gives one free dual variable. The two pairs of nonnegative variables were just a way to represent these free variables.
+
+\aufgabe{10.2 (Applying the dualization recipe)}
+\angabe{For $(P)$ below, (1) write standard form $\max c^\top\tilde x$ s.t. $\tilde A\tilde x=b$, $\tilde x\ge0$; (2) use Definition 3.1 to obtain the dual; (3) apply the lecture's recipe directly to $(P)$ and compare.}
+\begin{align*}
+\max\;&x_1-x_3+2x_4\\
+\text{s.t.}\;&x_1-2x_2+x_4=-1 &&\why{row 1}\\
+&-3x_2-3x_3+x_4\le2 &&\why{row 2}\\
+&x_1+x_2+x_3\le0 &&\why{row 3}\\
+&x_2,x_4\text{ free},\qquad x_1,x_3\ge0. &&\why{variable domains}
+\end{align*}
+\teil{1. Standard form}
+Set $x_2=x_2^+-x_2^-$ and $x_4=x_4^+-x_4^-$ with all four parts nonnegative. For either free variable $t$, the choice $t^+=\max\{t,0\}$, $t^-=\max\{-t,0\}$ recovers $t$. Add nonnegative slacks $s_2,s_3$ to primal rows 2 and 3. In the forward direction they equal the right-hand side minus the original left-hand side. In the reverse direction, removing a nonnegative slack gives the original inequality.
+\explain{Standardform verlangt Gleichungen und nichtnegative Variablen. Deshalb erledigen wir zwei Dinge getrennt: Wir zerlegen $x_2$ und $x_4$ und ergänzen den Abstand zur Schranke in Zeile 2 und 3. Die erste Zeile ist schon eine Gleichung. Sie braucht keinen Schlupf.}
+\begin{align*}
+x_1-x_3+2x_4 &=x_1-x_3+2(x_4^+-x_4^-) &&\why{substitute $x_4$}\\
+&=x_1-x_3+2x_4^+-2x_4^- &&\why{distribute $2$}
+\end{align*}
+\begin{align*}
+x_1-2(x_2^+-x_2^-)+(x_4^+-x_4^-)&=-1 &&\why{substitute in row 1}\\
+x_1-2x_2^++2x_2^-+x_4^+-x_4^-&=-1 &&\why{expand row 1}\\
+-3(x_2^+-x_2^-)-3x_3+(x_4^+-x_4^-)&\le2 &&\why{substitute in row 2}\\
+-3x_2^++3x_2^--3x_3+x_4^+-x_4^-&\le2 &&\why{expand row 2}\\
+-3x_2^++3x_2^--3x_3+x_4^+-x_4^-+s_2&=2 &&\why{add $s_2\ge0$}\\
+x_1+(x_2^+-x_2^-)+x_3&\le0 &&\why{substitute in row 3}\\
+x_1+x_2^+-x_2^-+x_3+s_3&=0 &&\why{add $s_3\ge0$}
+\end{align*}
+With $\tilde x=(x_1,x_2^+,x_2^-,x_3,x_4^+,x_4^-,s_2,s_3)^\top$, this is
+\begin{gather*}
+\boxed{\max\{c^\top\tilde x:\tilde A\tilde x=b,\ \tilde x\ge0\}},\\
+\tilde A=\begin{pmatrix}
+1&-2&2&0&1&-1&0&0\\
+0&-3&3&-3&1&-1&1&0\\
+1&1&-1&1&0&0&0&1
+\end{pmatrix},\qquad b=\begin{pmatrix}-1\\2\\0\end{pmatrix},\\
+c=(1,0,0,-1,2,-2,0,0)^\top.
+\end{gather*}
+\explain{Beim Eintragen in die Matrix ist die Reihenfolge von $\tilde x$ wichtig. Die Minus-Teile haben jeweils die negative Spalte der Plus-Teile. Die beiden Schlupfspalten haben je eine Eins und sonst nur Nullen; in der Zielfunktion zählen beide mit null.}
+
+\teil{2. Dual from Definition 3.1}
+By Definition 3.1 the dual minimizes $b^\top y$ subject to $\tilde A^\top y\ge c$. The primal equalities impose no sign restrictions by themselves. Any signs must come from the column inequalities below.
+\begin{align*}
+\min\;&-y_1+2y_2 &&\why{$b=(-1,2,0)^\top$}\\
+\text{s.t.}\;&y_1+y_3\ge1 &&\why{$x_1$}\\
+&-2y_1-3y_2+y_3\ge0 &&\why{$x_2^+$}\\
+&2y_1+3y_2-y_3\ge0 &&\why{$x_2^-$}\\
+&-3y_2+y_3\ge-1 &&\why{$x_3$}\\
+&y_1+y_2\ge2 &&\why{$x_4^+$}\\
+&-y_1-y_2\ge-2 &&\why{$x_4^-$}\\
+&y_2\ge0 &&\why{$s_2$}\\
+&y_3\ge0. &&\why{$s_3$}
+\end{align*}
+\explain{Laut Definition sind die Multiplikatoren zu den drei Gleichungen zuerst frei. Zwei Schlupfspalten führen aber zu eigenen Nebenbedingungen: $y_2\ge0$ und $y_3\ge0$. Für $y_1$ gibt es keine solche Vorzeichenbedingung.}
+\begin{align*}
+2y_1+3y_2-y_3&\ge0 &&\why{row for $x_2^-$}\\
+-2y_1-3y_2+y_3&\le0 &&\why{$|\,\cdot(-1)$}\\
+-2y_1-3y_2+y_3&=0 &&\why{combine with row for $x_2^+$}\\
+-y_1-y_2&\ge-2 &&\why{row for $x_4^-$}\\
+y_1+y_2&\le2 &&\why{$|\,\cdot(-1)$}\\
+y_1+y_2&=2 &&\why{combine with row for $x_4^+$}
+\end{align*}
+\explain{Die Minus-Spalte liefert nach dem Vorzeichenwechsel eine obere Schranke, die Plus-Spalte eine untere. Beide treffen sich am selben Wert. Daher bleibt für die ursprünglich freien Variablen jeweils eine Gleichung übrig.}
+\[
+\boxed{\begin{aligned}
+\min\;&-y_1+2y_2\\
+\text{s.t.}\;&y_1+y_3\ge1,\\
+&-2y_1-3y_2+y_3=0,\\
+&-3y_2+y_3\ge-1,\\
+&y_1+y_2=2,\\
+&y_1\text{ free},\quad y_2,y_3\ge0.
+\end{aligned}}
+\]
+
+\teil{3. Direct dualization}
+Using Table 3.1, the equality in $(P)$ gives $y_1$ free, and the two $\le$ rows give $y_2,y_3\ge0$. Read the columns of the original coefficient matrix, not $\tilde A$:
+\[
+\boxed{\begin{aligned}
+\min\;&-y_1+2y_2 &&\why{original right-hand sides}\\
+\text{s.t.}\;&y_1+y_3\ge1 &&\why{$x_1\ge0$}\\
+&-2y_1-3y_2+y_3=0 &&\why{$x_2$ free}\\
+&-3y_2+y_3\ge-1 &&\why{$x_3\ge0$}\\
+&y_1+y_2=2 &&\why{$x_4$ free}\\
+&y_1\text{ free},\quad y_2,y_3\ge0. &&\why{original row types}
+\end{aligned}}
+\]
+The objective, four column constraints and variable signs agree with the simplified dual in part 2.
+\explain{Das Rezept spart die Hilfsvariablen. Die beiden Gleichungen und die beiden Vorzeichenbedingungen stehen gleich da, statt erst aus den zusätzlichen Spalten zu kommen.}
+
+\aufgabe{10.3 (On complementary slackness)}
+\angabe{For $(P)=\max\{c^\top x:Ax\le b,\ x\ge0\}$ and $(D)=\min\{b^\top y:A^\top y\ge c,\ y\ge0\}$, determine suitable $b\in\mathbb R^3$ and $c\in\mathbb R^4$ by complementary slackness, given that $x^*$ and $y^*$ below are optimal.}
+\[
+A=\begin{pmatrix}2&1&-1&3\\1&3&2&1\\-1&2&1&2\end{pmatrix},\qquad
+x^*=\begin{pmatrix}2\\0\\3\\0\end{pmatrix},\qquad
+y^*=\begin{pmatrix}1\\2\\0\end{pmatrix}.
+\]
+\begin{align*}
+(Ax^*)_1&=2\cdot2+1\cdot0+(-1)\cdot3+3\cdot0 &&\why{substitute in row 1}\\
+&=4-3 &&\why{multiply}\\
+&=1 &&\why{subtract}\\
+(Ax^*)_2&=1\cdot2+3\cdot0+2\cdot3+1\cdot0 &&\why{substitute in row 2}\\
+&=2+6 &&\why{multiply}\\
+&=8 &&\why{add}\\
+(Ax^*)_3&=(-1)\cdot2+2\cdot0+1\cdot3+2\cdot0 &&\why{substitute in row 3}\\
+&=-2+3 &&\why{multiply}\\
+&=1. &&\why{add}
+\end{align*}
+\begin{align*}
+(A^\top y^*)_1&=2\cdot1+1\cdot2+(-1)\cdot0 &&\why{substitute in column 1}\\
+&=2+2 &&\why{multiply}\\
+&=4 &&\why{add}\\
+(A^\top y^*)_2&=1\cdot1+3\cdot2+2\cdot0 &&\why{substitute in column 2}\\
+&=1+6 &&\why{multiply}\\
+&=7 &&\why{add}\\
+(A^\top y^*)_3&=(-1)\cdot1+2\cdot2+1\cdot0 &&\why{substitute in column 3}\\
+&=-1+4 &&\why{multiply}\\
+&=3 &&\why{add}\\
+(A^\top y^*)_4&=3\cdot1+1\cdot2+2\cdot0 &&\why{substitute in column 4}\\
+&=3+2 &&\why{multiply}\\
+&=5. &&\why{add}
+\end{align*}
+\explain{Für die primale Seite multiplizieren wir die Zeilen von $A$ mit $x^*$. Für die duale Seite verwenden wir die Spalten derselben Matrix mit $y^*$. In beiden Produkten fallen einige Summanden weg, weil die zugehörigen Komponenten null sind.}
+Feasibility requires $b\ge Ax^*$ and $c\le A^\top y^*$. By Theorem 3.13 (complementary slackness), for the given feasible points optimality is equivalent to
+\[
+y_i^*\bigl(b_i-(Ax^*)_i\bigr)=0,
+\qquad x_j^*\bigl((A^\top y^*)_j-c_j\bigr)=0.
+\]
+\begin{align*}
+1\cdot(b_1-1)&=0 &&\why{$y_1^*=1$}\\
+b_1-1&=0 &&\why{multiply by $1$}\\
+b_1&=1 &&\why{$|\,+1$}\\
+2\cdot(b_2-8)&=0 &&\why{$y_2^*=2$}\\
+b_2-8&=0 &&\why{$|\,\div2$}\\
+b_2&=8 &&\why{$|\,+8$}\\
+b_3&\ge1 &&\why{$y_3^*=0$; primal feasibility}
+\end{align*}
+\explain{Ist ein Multiplikator positiv, muss der zugehörige Schlupf null sein. Das setzt $b_1$ und $b_2$ fest. Für $b_3$ bleibt eine Untergrenze: Die Zeile muss zulässig sein, aber nicht mit Gleichheit gelten.}
+\begin{align*}
+2\cdot(4-c_1)&=0 &&\why{$x_1^*=2$}\\
+4-c_1&=0 &&\why{$|\,\div2$}\\
+4&=c_1 &&\why{$|\,+c_1$}\\
+c_2&\le7 &&\why{$x_2^*=0$; dual feasibility}\\
+3\cdot(3-c_3)&=0 &&\why{$x_3^*=3$}\\
+3-c_3&=0 &&\why{$|\,\div3$}\\
+3&=c_3 &&\why{$|\,+c_3$}\\
+c_4&\le5 &&\why{$x_4^*=0$; dual feasibility}
+\end{align*}
+\explain{Auf der dualen Seite entscheidet $x^*$, nicht $y^*$. Seine erste und dritte Komponente sind positiv, also legen wir $c_1$ und $c_3$ genau fest. Bei $c_2$ und $c_4$ darf die linke Seite größer sein als die rechte.}
+For any values within these bounds, the slack vectors are $(0,0,b_3-1)^\top$ and $(0,7-c_2,0,5-c_4)^\top$. They are nonnegative and paired only with zero components of $y^*$ and $x^*$ wherever a slack can be positive. Both points are therefore feasible and satisfy complementary slackness. As a check, their objective values agree:
+\begin{align*}
+c^\top x^*&=4\cdot2+c_2\cdot0+3\cdot3+c_4\cdot0 &&\why{substitute $c,x^*$}\\
+&=8+9 &&\why{multiply}\\
+&=17 &&\why{add}\\
+b^\top y^*&=1\cdot1+8\cdot2+b_3\cdot0 &&\why{substitute $b,y^*$}\\
+&=1+16 &&\why{multiply}\\
+&=17. &&\why{add}
+\end{align*}
+\explain{Die gleichen Zielfunktionswerte sind eine zweite Probe. Weil beide Punkte zulässig sind, liegt nach schwacher Dualität kein besserer primaler Wert über $17$ und kein besserer dualer Wert unter $17$. Die freien Einträge beeinflussen diese Probe nicht, weil sie jeweils mit null multipliziert werden.}
+\[
+\boxed{\begin{gathered}
+b=(1,8,b_3)^\top,\quad b_3\ge1,\\
+c=(4,c_2,3,c_4)^\top,\quad c_2\le7,\quad c_4\le5.\\
+\text{For example: }b=(1,8,2)^\top,\quad c=(4,6,3,4)^\top.
+\end{gathered}}
+\]
+\end{document}

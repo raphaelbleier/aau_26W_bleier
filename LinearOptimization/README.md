@@ -15,6 +15,7 @@ Lösungen zu den Übungsblättern der Lehrveranstaltung Linear Optimization (WS 
 | [ueb07](ueb07) | Bland-Regel, schwache Dualität und Existenz eines dualen Optimums (Exercise 7.1 bis 7.3) | 23.11.2026, 12:00 (auch Kreuzeln) | [Lösung](ueb07/loesung_blatt07.pdf), [Erklärung](ueb07/erklaerung_blatt07.pdf), [Uploadname](ueb07/Bleier_sheet_7.pdf) | [blatt07.tex](ueb07/blatt07.tex) |
 | [ueb08](ueb08) | Dualisierungsregeln begründen, primales und duales Problem unzulässig, Rezept für Minimierung, Dual des Duals (Exercise 8.1 bis 8.3) | 30.11.2026, 12:00 (auch Kreuzeln) | [Lösung](ueb08/loesung_blatt08.pdf), [Erklärung](ueb08/erklaerung_blatt08.pdf), [Uploadname](ueb08/Bleier_sheet_8.pdf) | [blatt08.tex](ueb08/blatt08.tex) |
 | [ueb09](ueb09) | Gemischte Vorzeichen, komplementärer Schlupf und Ressourcenpreise (Exercise 9.1 bis 9.3) | 07.12.2026, 12:00 (auch Kreuzeln) | [Lösung](ueb09/loesung_blatt09.pdf), [Erklärung](ueb09/erklaerung_blatt09.pdf) | [blatt09.tex](ueb09/blatt09.tex) |
+| [ueb10](ueb10) | Dualisierung mit freien Variablen und komplementärer Schlupf (Exercise 10.1 bis 10.3) | 14.12.2026, 12:00 (auch Kreuzeln) | [Lösung](ueb10/loesung_blatt10.pdf), [Erklärung](ueb10/erklaerung_blatt10.pdf) | [blatt10.tex](ueb10/blatt10.tex) |
 
 Die Classroom-Aufgabe gehört laut Kursablauf nicht zur schriftlichen Abgabe. Ab Blatt 3 liegt sie nur als Lernzusatz im Erklär-PDF. Blatt 1 und 2 behalten ihre bisherige Form mit Erklärungen direkt im Lösungs-PDF; ab Blatt 3 entstehen eine schlichte Lösung und eine ausführlichere Erklärung aus derselben LaTeX-Quelle.
 
