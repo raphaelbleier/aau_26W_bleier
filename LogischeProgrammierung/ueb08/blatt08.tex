@@ -1,0 +1,150 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[most]{tcolorbox}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\providecommand{\explainmode}{0}
+\newif\ifexplain
+\ifnum\explainmode=1 \explaintrue\fi
+\newcommand{\blatttitel}[2]{\begin{center}{\Large\bfseries #1}\\[2pt]#2\end{center}}
+\newcommand{\aufgabe}[1]{\section*{#1}}
+\newcommand{\angabe}[1]{\textit{#1}\par\smallskip}
+\newcommand{\why}[1]{\text{\small\color{black!65}#1}}
+\newtcolorbox{erklbox}{colback=blue!4,colframe=blue!40,breakable,boxrule=0.5pt,title={Erklärung}}
+\newcommand{\explain}[1]{\ifexplain\begin{erklbox}#1\end{erklbox}\fi}
+\begin{document}
+\blatttitel{Preparation for Minitest 2}{Logic Programming (621.315)\quad Raphael Bleier}
+\aufgabe{Grounding 1}
+\angabe{Ground the program bottom-up and list the new rules at each step. The nodes are 1 through 5, with initial seeds 1 and 4. Two increasing seeds give a reach pair. A reach pair also allows increasing the first endpoint or decreasing the second by 1, provided the changed endpoint is a node and the pair is still strictly increasing. A pair's sum becomes a seed if it is a node.}
+Match positive body atoms against the heads available at the end of the previous step. Evaluate arithmetic and comparisons, but keep the ground body atoms. A new body can give a new rule even when its head is already available.
+% solution-1
+\paragraph{Step 0.} Expand the range and the pool of seeds.
+\begin{verbatim}
+node(1). node(2). node(3). node(4). node(5).
+seed(1). seed(4).
+\end{verbatim}
+\paragraph{Step 1.} Of the two seed values, only the ordered pair $(1,4)$ passes the comparison.
+\begin{verbatim}
+reach(1,4) :- seed(1), seed(4).
+\end{verbatim}
+\paragraph{Step 2.} For $(1,4)$, the new endpoints are $1+1=2$ and $4-1=3$. The sum $1+4=5$ is a node.
+\begin{verbatim}
+reach(2,4) :- reach(1,4), node(2).
+reach(1,3) :- reach(1,4), node(3).
+seed(5) :- reach(1,4), node(5).
+\end{verbatim}
+\explain{Startpunkt ist $(1,4)$. Aus diesem einen Paar bekommen wir in Schritt 2 zwei neue Paare und den Seed 5, weil sowohl die verschobenen Endpunkte als auch die Summe im vorgegebenen Knotenbereich liegen. Erst in Schritt 3 kombinieren wir die Seeds 1 und 5.}
+\paragraph{Step 3.} Seed 5 contributes $(1,5)$ and $(4,5)$. From $(2,4)$ the sum 6 is outside the node domain. From $(1,3)$ the sum 4 is inside it.
+\begin{verbatim}
+reach(1,5) :- seed(1), seed(5).
+reach(4,5) :- seed(4), seed(5).
+reach(3,4) :- reach(2,4), node(3).
+reach(2,3) :- reach(2,4), node(3).
+reach(2,3) :- reach(1,3), node(2).
+reach(1,2) :- reach(1,3), node(2).
+seed(4) :- reach(1,3), node(4).
+\end{verbatim}
+\explain{Bei $(2,4)$ schieben wir für $(2,3)$ das Ende nach links. Bei $(1,3)$ schieben wir für dasselbe Ergebnis den Anfang nach rechts. Beide Regeln bleiben stehen, weil ihre Körper verschieden sind.}
+\paragraph{Step 4.} Of the new pairs, only $(1,5)$ has room to move an endpoint. Only $(2,3)$ and $(1,2)$ have a sum in the node domain.
+\begin{verbatim}
+reach(2,5) :- reach(1,5), node(2).
+reach(1,4) :- reach(1,5), node(4).
+seed(5) :- reach(2,3), node(5).
+seed(3) :- reach(1,2), node(3).
+\end{verbatim}
+\explain{Bei benachbarten Endpunkten ist nach dem Verschieben die strikte Ungleichung falsch. Die Summe ist davon unabhängig. Deshalb liefert $(1,2)$ zwar kein kürzeres Paar, aber den Seed 3.}
+\paragraph{Step 5.} Join seed 3 with 1, 4 and 5 in increasing order. From $(2,5)$, the sum is 7, but both endpoint changes are within the domain.
+\begin{verbatim}
+reach(1,3) :- seed(1), seed(3).
+reach(3,4) :- seed(3), seed(4).
+reach(3,5) :- seed(3), seed(5).
+reach(3,5) :- reach(2,5), node(3).
+reach(2,4) :- reach(2,5), node(4).
+\end{verbatim}
+\paragraph{Step 6.} Only $(3,5)$ is new as a head. Its sum 8 is not a node.
+\begin{verbatim}
+reach(4,5) :- reach(3,5), node(4).
+reach(3,4) :- reach(3,5), node(4).
+\end{verbatim}
+\paragraph{Step 7.} No new head resulted from step 6, so there is no new rule.
+As a check, the positive ground program gives the seeds $1,3,4,5$ and all pairs $1\leq X<Y\leq5$. The only seed not derived is 2: the smallest sum of two distinct increasing node values is $1+2=3$.
+\[\boxed{\text{Ground program: the facts and rules from steps 0 through 6.}}\]
+
+\newpage
+\aufgabe{Grounding 2}
+\angabe{Ground the program bottom-up and list the new rules at each step. The domain of \texttt{a} is 1 through 5. The initial choice offers \texttt{b(1)} and \texttt{b(3)} without bounds. Form increasing pairs from two \texttt{b} values and extend pairs by increasing the second coordinate by 1 if that value belongs to \texttt{a}. For each \texttt{a(X)}, choose at most one sum \texttt{pick(X+Y)} from pairs \texttt{pair(X,Y)}. A picked value in the domain of \texttt{a} also gives a \texttt{b} atom.}
+In the bounded choice, \texttt{X} is global because it occurs in \texttt{a(X)}. There is one ground choice per value of \texttt{X}; only \texttt{Y} is local. The versions below replace earlier versions for the same \texttt{X}, rather than creating a separate choice for each pair. A choice with no elements has no effect because the lower bound is zero; such choices are omitted.
+\explain{Die Zahl 1 begrenzt jede Wahl einzeln. Für \texttt{a(1)} kommen also nur Paare mit erster Komponente 1 in die Klammer. Für \texttt{a(3)} wird separat gewählt. Die Köpfe, die wir dabei sammeln, sind mögliche Atome und noch keine Aussagen darüber, was in einem Answer Set gilt.}
+% solution-2
+\paragraph{Step 0.} Expand the facts and the choice pool. The choice makes both \texttt{b} atoms available for grounding.
+\begin{verbatim}
+a(1). a(2). a(3). a(4). a(5).
+{ b(1); b(3) }.
+\end{verbatim}
+\paragraph{Step 1.} The only increasing pair of available \texttt{b} arguments is $(1,3)$.
+\begin{verbatim}
+pair(1,3) :- b(1), b(3).
+\end{verbatim}
+\paragraph{Step 2.} Increase $Y=3$ to $4$. The pair from step 1 contributes the choice element with sum $1+3=4$.
+\begin{verbatim}
+pair(1,4) :- pair(1,3), a(4).
+{ pick(4) : pair(1,3) } 1 :- a(1).
+\end{verbatim}
+\paragraph{Step 3.} Increase $Y=4$ to $5$. The pair $(1,4)$ adds $1+4=5$ to the choice. The previous choice already provides \texttt{pick(4)} for grounding \texttt{b(4)}.
+\begin{verbatim}
+pair(1,5) :- pair(1,4), a(5).
+{ pick(4) : pair(1,3); pick(5) : pair(1,4) } 1 :- a(1).
+b(4) :- pick(4), a(4).
+\end{verbatim}
+\explain{Wir behalten \texttt{pick(4)} in der Wahl und ergänzen \texttt{pick(5)}. Zwei getrennte Einzelauswahlen würden beide Picks gleichzeitig zulassen. Das wäre nicht mehr dieselbe Regel.}
+\paragraph{Step 4.} Join \texttt{b(4)} with the earlier \texttt{b} atoms. The pair $(1,5)$ adds $1+5=6$ to the choice. The previous choice already provides \texttt{pick(5)}.
+\begin{verbatim}
+pair(1,4) :- b(1), b(4).
+pair(3,4) :- b(3), b(4).
+{ pick(4) : pair(1,3); pick(5) : pair(1,4);
+  pick(6) : pair(1,5) } 1 :- a(1).
+b(5) :- pick(5), a(5).
+\end{verbatim}
+\paragraph{Step 5.} Join \texttt{b(5)} with earlier \texttt{b} atoms. Also extend $(3,4)$ to $(3,5)$ and start the choice for \texttt{a(3)} with $3+4=7$. There is no fact \texttt{a(6)}, so \texttt{pick(6)} gives no \texttt{b} rule.
+\begin{verbatim}
+pair(1,5) :- b(1), b(5).
+pair(3,5) :- b(3), b(5).
+pair(4,5) :- b(4), b(5).
+pair(3,5) :- pair(3,4), a(5).
+{ pick(7) : pair(3,4) } 1 :- a(3).
+\end{verbatim}
+\paragraph{Step 6.} From $(3,5)$ and $(4,5)$ the sums are $3+5=8$ and $4+5=9$. No new extension is possible because \texttt{a(6)} is absent.
+\begin{verbatim}
+{ pick(7) : pair(3,4); pick(8) : pair(3,5) } 1 :- a(3).
+{ pick(9) : pair(4,5) } 1 :- a(4).
+\end{verbatim}
+\paragraph{Step 7.} No new rules. The only new choice heads from step 6 are \texttt{pick(8)} and \texttt{pick(9)}, and neither value has an \texttt{a} fact.
+\explain{\texttt{pair(4,5)} kann beim Grounding entstehen, weil beide \texttt{b}-Köpfe jeweils möglich sind. Im selben Answer Set bräuchte man dafür aber \texttt{pick(4)} und \texttt{pick(5)} gleichzeitig. Die Wahl zu \texttt{a(1)} verbietet genau das.}
+As a check, with both initial \texttt{b} atoms selected, choosing \texttt{pick(4)} yields \texttt{b(4)}, then \texttt{pair(3,4)}. Choosing \texttt{pick(7)} as well is allowed because it belongs to a different choice and it does not yield \texttt{b(7)}. In contrast, \texttt{pair(4,5)} is possible during grounding but cannot be true in a stable model: it would require both \texttt{pick(4)} and \texttt{pick(5)} from the choice for \texttt{a(1)}.
+\[\boxed{\text{Keep all ordinary rules and the final choices for } X=1,3,4.}\]
+
+\newpage
+\aufgabe{Safety 1}
+\angabe{Check safety and repair any unsafe rules. The courses are math, logic and databases. Math and logic are mandatory; the elective rule uses default negation of the mandatory predicate. Each course is scheduled once, in room r1 or r2, at 10, 12 or 14. A constraint forbids two different courses sharing a room and time. The end time is the scheduled time plus 1. Room usage counts distinct scheduled courses for a room, with no separate room-domain literal in the original rule.}
+\begin{description}
+\item[Input facts.] Ground after expanding the pools; no variables.
+\item[\texttt{elective/1}.] Unsafe. Default negation does not bind \texttt{C}. Add \texttt{course(C)}.
+\item[Schedule choice.] Safe. The global \texttt{C} is bound by \texttt{course(C)}. The local \texttt{R} and \texttt{T} are bound by \texttt{room(R)} and \texttt{hour(T)} within the choice element.
+\item[Conflict constraint.] Safe. The positive schedule literals bind \texttt{C1}, \texttt{C2}, \texttt{R} and \texttt{T}; the inequality only filters.
+\item[\texttt{end\_time/2}.] Safe. The positive schedule literal binds \texttt{C} and \texttt{T1}. With \texttt{T1} bound, the arithmetic equality binds \texttt{T2}.
+\item[\texttt{room\_usage/2}.] Unsafe. The head makes \texttt{R} global, but \texttt{R} has no binding outside the count. The count cannot bind \texttt{N} until the global variables inside it are bound. The local \texttt{C} is already bound by the positive schedule literal inside the element.
+\end{description}
+\explain{Zuerst brauchen wir den Raum. Mit \texttt{room(R)} in der äußeren Regel wird auch dann gezählt, wenn für diesen Raum kein einziges \texttt{schedule}-Atom wahr ist und das Ergebnis deshalb null sein muss. Eine Belegung außen wäre zu streng: Sie würde den leeren Raum ganz aus der Ausgabe streichen.}
+Replace only these two rules:
+% repair-3
+\begin{verbatim}
+elective(C) :- course(C), not mandatory(C).
+room_usage(R, N) :- room(R), N = #count{ C : schedule(C, R, _) }.
+\end{verbatim}
+Now \texttt{room(R)} binds \texttt{R}, and the aggregate assignment binds \texttt{N}. For a check, place math, logic and databases in room \texttt{r1} at 10, 12 and 14, respectively. All slots are distinct. The only elective is databases. The end times are $10+1=11$, $12+1=13$ and $14+1=15$, respectively. The usage counts are 3 in \texttt{r1} and 0 in \texttt{r2}.
+\[\boxed{\text{Unsafe as given; safe after adding the two domain literals.}}\]
+\end{document}

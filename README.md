@@ -15,7 +15,7 @@ Meine Lösungen zu den Übungen im Wintersemester 2026/27 an der Universität Kl
 | Linear Optimization | 311.160 | [LinearOptimization](LinearOptimization) | 10 | Blatt 1 bis 10 gelöst; in Blatt 10 geht es um Dualisierung mit freien Variablen und komplementären Schlupf. Abgabe und Kreuzeln bis 14.12.2026, 12:00. |
 | Web-Technologien UE | 621.901 | [WebTechnologienUE](WebTechnologienUE) | 8 | Blätter 1 bis 8 gelöst, Projekt-Präsentation offen |
 | Rechnernetze UE | 621.801/621.802 | [Rechnernetze](Rechnernetze) | 9 | Blatt 1 bis 9 gelöst. Blatt 5 und 6 haben je nach Gruppe unterschiedliche Moodle-Fristen (siehe Kursübersicht). Bei Blatt 9 zeigt Moodle für Alkhateeb ein abweichendes Jahr. |
-| Logische Programmierung | 621.315 | [LogischeProgrammierung](LogischeProgrammierung) | 7+1 | Sechs Blätter mit Lösungs- und Erklär-PDF, zuletzt zwei Zusatzaufgaben zu Bottom-up-Grounding und Safety. Dazu Hitori als ASP-Encoding. Project 1 (Starlight): Abgabe 8.12.2026. |
+| Logische Programmierung | 621.315 | [LogischeProgrammierung](LogischeProgrammierung) | 8+1 | Sieben Blätter mit Lösungs- und Erklär-PDF, zuletzt Minitest-2-Vorbereitung zu Grounding und Safety. Dazu Hitori als ASP-Encoding und Project 1 (Starlight). |
 | Informationssicherheitsmanagement | 622.760 | [Informationssicherheitsmanagement](Informationssicherheitsmanagement) | 4 | Vier Gruppenarbeiten für die Privatklinik Annabichl GmbH. Zuletzt die Business Impact Analyse für zwei Abteilungen, Abgabe 08.12.2026, 23:59. |
 
 ## Struktur
