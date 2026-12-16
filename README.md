@@ -16,7 +16,7 @@ Meine Lösungen zu den Übungen im Wintersemester 2026/27 an der Universität Kl
 | Web-Technologien UE | 621.901 | [WebTechnologienUE](WebTechnologienUE) | 8 | Blätter 1 bis 8 gelöst, Projekt-Präsentation offen |
 | Rechnernetze UE | 621.801/621.802 | [Rechnernetze](Rechnernetze) | 9 | Blatt 1 bis 9 gelöst. Blatt 5 und 6 haben je nach Gruppe unterschiedliche Moodle-Fristen (siehe Kursübersicht). Bei Blatt 9 zeigt Moodle für Alkhateeb ein abweichendes Jahr. |
 | Logische Programmierung | 621.315 | [LogischeProgrammierung](LogischeProgrammierung) | 9+1 | Sieben Blätter mit Lösungs- und Erklär-PDF, zwei ASP-Encodings (Hitori und Enclose Horse) und Project 1 (Starlight). |
-| Informationssicherheitsmanagement | 622.760 | [Informationssicherheitsmanagement](Informationssicherheitsmanagement) | 4 | Vier Gruppenarbeiten für die Privatklinik Annabichl GmbH. Zuletzt die Business Impact Analyse für zwei Abteilungen, Abgabe 08.12.2026, 23:59. |
+| Informationssicherheitsmanagement | 622.760 | [Informationssicherheitsmanagement](Informationssicherheitsmanagement) | 5 | Fünf Gruppenarbeiten für die Privatklinik Annabichl GmbH. Zuletzt der Security Incident Prozess; Abgabe 19.01.2027, 23:50. |
 
 ## Struktur
 
