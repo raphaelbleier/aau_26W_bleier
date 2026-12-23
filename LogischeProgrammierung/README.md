@@ -1,6 +1,6 @@
 # Logische Programmierung
 
-Die Blätter aus der LV 621.315 im Wintersemester 2026/27 sind nach Veröffentlichungsreihenfolge abgelegt. Exercise sheet 1 und Homework sheet 1 sind zwei getrennte Dokumente; deshalb liegt die Hausübung in ueb02, ihre ursprünglichen Aufgabennummern bleiben erhalten. Project 1 ist kein Blatt und liegt deshalb in einem eigenen Ordner project1.
+Die Blätter aus der LV 621.315 im Wintersemester 2026/27 sind nach Veröffentlichungsreihenfolge abgelegt. Exercise sheet 1 und Homework sheet 1 sind zwei getrennte Dokumente; deshalb liegt die Hausübung in ueb02, ihre ursprünglichen Aufgabennummern bleiben erhalten. Project 1 und Project 2 sind keine Blätter und liegen deshalb in eigenen Ordnern project1 und project2.
 
 | Blatt | Thema | Termin laut Blatt | Lösung | Erklärung |
 |---|---|---|---|---|
@@ -14,5 +14,6 @@ Die Blätter aus der LV 621.315 im Wintersemester 2026/27 sind nach Veröffentli
 | [Preparation for Minitest 2](ueb08) | Zwei Grounding-Aufgaben mit Rekursion und Wahlregeln, Safety bei Aggregaten | kein Abgabetermin genannt | [PDF](ueb08/loesung_blatt08.pdf) | [PDF](ueb08/erklaerung_blatt08.pdf) |
 | [Enclose Horse](ueb09) | ASP-Optimierung: Mauerlimit, Erreichbarkeit, Portale und Items | Tutorium, kein Abgabetermin genannt | [Encoding](ueb09/encoding.lp) | [README](ueb09/README.md) |
 | [Project 1: Starlight](project1) | ASP-Encoding für das Starlight-Puzzle | Abgabe 8.12.2026, 23:59; Zwischenstand 11.11.2026 nach der Kurs-Session | [Encoding](project1/starlight.lp) | [README](project1/README.md) |
+| [Project 2: Seating plan](project2) | ASP-Encoding für optimale Sitzpläne bei Prüfungen | Abgabe 26.1.2027; Zwischenstand 16.12.2026 nach der Kurs-Session | [Encoding](project2/seating.lp) | [README](project2/README.md) |
 
 Vorführung und Korrektur sind keine Moodle-Uploadfristen. Die ersten Blätter verwenden Redukt-Proben, Exercise und Homework 2 listen die Grounding-Runden auf. Die Erklär-PDFs ergänzen deutsche Hinweise direkt bei den Schritten. Lösung und Erklärung stammen jeweils aus derselben LaTeX-Quelle.
