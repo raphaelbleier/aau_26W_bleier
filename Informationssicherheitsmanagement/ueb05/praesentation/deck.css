@@ -1,0 +1,107 @@
+:root {
+  --bg: #f7f8f9;
+  --ink: #0f1b26;
+  --muted: #55616b;
+  --accent: #1f4e79;
+  --tint: #e3ebf2;
+  --rule: #c3cad1;
+  --k1: #e3ebf2;
+  --k2: #bccfe0;
+  --k3: #7fa1c0;
+  --k4: #1f4e79;
+  --k5: #a63d12;
+  --light: #fbf7f3;
+}
+
+body {
+  font-family: "Instrument Sans", Arial, sans-serif;
+  color: var(--ink);
+}
+
+section {
+  background: var(--bg);
+}
+
+/* content slide frame */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 160px 128px 150px;
+}
+
+.topbar {
+  position: absolute;
+  top: 56px;
+  left: 128px;
+  width: 1664px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: center;
+}
+.brand svg {
+  width: 44px;
+  height: 44px;
+}
+.brandname {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.brandname span {
+  color: var(--muted);
+}
+.pageno {
+  font-size: 24px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pageno b {
+  color: var(--ink);
+}
+.foot {
+  position: absolute;
+  bottom: 56px;
+  left: 128px;
+  width: 1664px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.title {
+  max-width: 1664px;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.small {
+  font-size: 24px;
+  line-height: 1.28;
+  color: var(--muted);
+}
+.cell {
+  font-size: 24px;
+  line-height: 1.28;
+  color: var(--ink);
+}
+.head {
+  font-size: 24px;
+  line-height: 1.28;
+  color: var(--muted);
+}
+.rowlabel {
+  font-size: 24px;
+  line-height: 1.28;
+  font-weight: 600;
+  color: var(--ink);
+}
+

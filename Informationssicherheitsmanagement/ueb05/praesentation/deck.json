@@ -1,0 +1,47 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-25T11:31:35Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Privatklinik Annabichl – Security Incident Prozess",
+  "order": [
+    "cover",
+    "prozess",
+    "eskalation",
+    "fragen"
+  ],
+  "cover": "cover",
+  "sections": {
+    "s1": {
+      "description": "Einstieg: Gruppenarbeit 5 der Privatklinik Annabichl",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Prozess: wer vom ersten Hinweis bis zum Abschluss was tut",
+      "start": "prozess"
+    },
+    "s3": {
+      "description": "Eskalationsstufen, Meldepflichten und Ransomware-Beispiel",
+      "start": "eskalation"
+    },
+    "s4": {
+      "description": "Abschluss und Fragen",
+      "start": "fragen"
+    }
+  },
+  "faces": {
+    "instrument-sans": {
+      "family": "Instrument Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap"
+    }
+  },
+  "designSystems": []
+}

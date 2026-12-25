@@ -1,31 +1,51 @@
 # Gruppenarbeit 5: Security Incident Prozess
 
-Privatklinik Annabichl GmbH, Klagenfurt (Gruppe 1). Abgabe laut Moodle: Dienstag, 19. Jänner 2027, 23:50 Uhr.
+Privatklinik Annabichl GmbH, Klagenfurt. Gruppe 1: Bleier, Bugelnig, Lugger, Mele, Schmickl. Abgabe laut Moodle: Dienstag, 19.01.2027, 23:50.
 
-[PowerPoint (2 Folien)](Security_Incident_Prozess.pptx) · [PDF zur Ansicht](Security_Incident_Prozess.pdf) · [Angabe auf Moodle](https://moodle.aau.at/mod/resource/view.php?id=1545711), Folie 10
+| Datei | Inhalt |
+|---|---|
+| [Security_Incident_Prozess.pptx](Security_Incident_Prozess.pptx) | Vier Folien, Flussdiagramm aus bearbeitbaren Formen, Quellen in den Sprechernotizen |
+| [Security_Incident_Prozess.pdf](Security_Incident_Prozess.pdf) | Dieselben Folien als PDF |
+| [praesentation/](praesentation) | Quelldateien des Claude-Artifacts „Privatklinik Annabichl – Security Incident Prozess“ |
+| [reports/Security Incident Prozess Klinik.md](reports/Security%20Incident%20Prozess%20Klinik.md) | Recherchebericht zu Standards, Meldepflichten, Eskalation und echten Vorfällen |
+| [research_notes/](research_notes) | Rohnotizen der Recherche mit Quellen und offenen Punkten |
+| [Angabe_Gruppenarbeiten.pdf](Angabe_Gruppenarbeiten.pdf) | Angabe, GA5 auf Seite 10 |
 
-## Warum der Ablauf so aufgebaut ist
+## Der Ablauf
 
-Ein Alarm ist noch kein bestätigter Vorfall. Deshalb legt der IT-Bereitschaftsdienst zuerst einen Fall an und prüft, welche Systeme, Daten und Klinikbereiche betroffen sind. Wenn ein Befund fehlt, die OP-Planung ausfällt oder Patientendaten offengelegt sein könnten, wartet die Klinik bei akuter Gefahr nicht auf die abgeschlossene Ursachenanalyse. Die ärztliche Leitung schützt den laufenden Betrieb, während die IT den Vorfall eingrenzt.
+Folie 2 zeigt fünf Bahnen: Mitarbeitende, IT-Leitung mit Dienstleister, QM-Leitung, Ärztliche Leitung und Geschäftsführung. Alle melden an eine Nummer, die IT öffnet ein Ticket und prüft. Bestätigt sich der Vorfall, legt die QM-Leitung oder ihre Vertretung binnen 15 Minuten die Stufe fest, denn sie führt seit GA2 das ISMS. Die IT dämmt sofort ein und wartet nicht darauf. Bei einer Störung gibt der betroffene Fachbereich den Betrieb frei, ab Stufe 2 die Ärztliche Leitung.
 
-BCM (Business Continuity Management) und DRP (Disaster Recovery Plan) haben unterschiedliche Aufgaben: Der klinische Notbetrieb hält die Versorgung aufrecht, etwa mit freigegebenen Papierabläufen oder einer Verlegung. Der IT-Wiederanlauf folgt dem DRP, wenn eine reguläre Behebung nicht reicht. Aus der BIA in [Gruppenarbeit 4](../ueb04) übernehmen wir für Neurochirurgie und OP ein Wiederanlaufziel von 4 h, für Patientenadministration und Abrechnung 24 h. Das sind Ziele für die Planung, keine Wartezeiten: Ist die Patientensicherheit gefährdet, eskalieren wir sofort. Vor dem Normalbetrieb prüfen die IT und der betroffene Fachbereich Funktion und Datenintegrität, gleichen im Notbetrieb entstandene Unterlagen ab und geben den Betrieb frei. Schlägt die Prüfung fehl, bleibt der Notbetrieb aktiv und die IT bessert nach. Im Abschlussbericht halten wir fest, wer welche Maßnahme bis wann umsetzt und welche Erkenntnisse in die nächste Notfallübung einfließen.
+Notbetrieb und Wiederanlauf sind zwei getrennte Aufgaben. Die Ärztliche Leitung hält mit dem Notbetrieb (BCM, Business Continuity Management) die Versorgung aufrecht, während die IT nach dem Disaster-Recovery-Plan (DRP) die Systeme wiederherstellt. Dokumentation und Meldepflichten laufen ab dem ersten Hinweis mit und stehen deshalb als durchgehende Balken unter dem Diagramm.
 
-## Externe Meldungen
+Die 4 h aus der BIA in [Gruppenarbeit 4](../ueb04) gelten für den Notbetrieb im OP. In keinem der recherchierten Verschlüsselungsfälle ist belegt, dass die OP-IT nach 4 h wieder lief. Die Wiederherstellung dauerte Tage bis Wochen.
 
-Die Meldeprüfung läuft schon während der Eindämmung. Die Geschäftsführung verantwortet die Datenschutzmeldung für die Klinik; der Datenschutzbeauftragte unterstützt die Risikobewertung. Eine Datenschutzverletzung ist nicht nur ein Datenabfluss. Auch Patientendaten, die durch einen Vorfall verloren gehen oder nicht mehr verfügbar sind, können eine Datenschutzverletzung darstellen. Die Klinik dokumentiert jede solche Verletzung einschließlich Folgen und Abhilfe, auch wenn sie nicht extern gemeldet wird. Bei einer verspäteten Meldung an die Datenschutzbehörde begründet sie die Verzögerung; fehlende Angaben kann sie schrittweise nachreichen. Die Benachrichtigung Betroffener bei voraussichtlich hohem Risiko steht unter den Ausnahmen in Art. 34 Abs. 3 DSGVO.
+## Warum drei Stufen
 
-Für die fiktive Klinik gehen wir wie in der BIA von 36 Beschäftigten und rund 9 Mio. € Jahresumsatz aus. Wir setzen voraus, dass keine hinzuzurechnenden Partner- oder verbundenen Unternehmen und kein Einstufungsbescheid vorliegen. Damit ist die Klinik im Modell weder wichtige noch wesentliche Einrichtung nach NISG 2026 und hat keine Pflichtmeldung nach § 34. Für Einrichtungen außerhalb des Anwendungsbereichs nennt § 37 Abs. 2 die freiwillige Meldung an das nationale Computer-Notfallteam (CSIRT). Bei einer späteren Einstufung wären erhebliche Vorfälle im Gesundheitssektor an das Austrian HealthCERT zu melden. Auch für das RKEG nehmen wir an, dass keine Einstufung als kritische Einrichtung vorliegt. Vertragliche Meldewege (etwa laut Dienstleistervertrag) prüft die Geschäftsführung im Einzelfall.
+Mit jeder Stufe wechselt, wer entscheidet: bei einer Störung die IT-Leitung, im Notfall die QM-Leitung mit der Ärztlichen Leitung, in der Krise die Geschäftsführung. Eine vierte Stufe würde bei 36 Mitarbeitenden daran nichts ändern. Die Begriffe stammen aus dem BSI-Standard 200-4. Weil wir für Kliniken dieser Größe keine Vorlage mit Stufen und Alarmzeiten gefunden haben, sind die Zeiten (15 min, 1 h) unsere eigene Festlegung. Der Recherchebericht schlägt für Störungen den nächsten Werktag vor. Das haben wir verworfen, weil die QM-Leitung jede Stufe selbst festlegt.
 
-## Drei Fälle zum Durchspielen
+## Meldepflichten
 
-- Fehlalarm: Eine geplante Wartung löst einen Alarm aus. Die IT bestätigt die Wartung anhand des Freigabetickets, dokumentiert den Grund und schließt den Fall.
-- OP-Ausfall: Bilddaten im OP sind nicht abrufbar. Die IT informiert den Informationssicherheitsbeauftragten und die ärztliche Leitung sofort. Der OP startet bei Bedarf den klinischen Notbetrieb, die IT den Wiederanlaufplan. Der Datenschutzbeauftragte prüft parallel, ob der Verlust der Verfügbarkeit eine meldepflichtige Datenschutzverletzung darstellt. Erst nach klinischer und technischer Freigabe endet der Notbetrieb.
-- Neuronavigation: Ein Sicherheitsvorfall führt zu einem schwerwiegenden Vorkommnis am Medizinprodukt. Der OP verwendet das betroffene Gerät nicht weiter und schaltet Medizintechnik und ärztliche Leitung ein. Die Meldung an das BASG und die Information des Herstellers laufen parallel zur technischen Bearbeitung. Ein möglicher Patientendatenbezug wird getrennt geprüft.
+Ob gemeldet werden muss, hängt vom Ereignis ab und nicht von der Stufe.
 
-## Quellen
+| Meldung | Frist | Grundlage |
+|---|---|---|
+| Datenschutzbehörde, außer die Datenpanne führt voraussichtlich zu keinem Risiko | unverzüglich, möglichst binnen 72 h ab Kenntnis | DSGVO Art. 33 |
+| Betroffene bei voraussichtlich hohem Risiko | unverzüglich | DSGVO Art. 34 |
+| BASG und Hersteller bei einem schwerwiegenden Vorkommnis mit einem Medizinprodukt, über die Ärztliche Leitung (außer bei Gefahr im Verzug) | unverzüglich | MPG 2021 § 40 |
+| IT-Dienstleister an die Klinik | unverzüglich | DSGVO Art. 33 Abs. 2 |
+| Freiwillig: CERT.at oder Austrian HealthCERT | keine | NISG 2026 § 37 |
+| Freiwillig: Strafanzeige | keine | StPO § 80 |
 
-- Moodle: [Gruppenarbeiten](https://moodle.aau.at/mod/resource/view.php?id=1545711), Folie 10; [Informationssicherheitsmanagement](https://moodle.aau.at/mod/resource/view.php?id=1545691), Abschnitt „Management von Informationssicherheitsvorfällen“ (u. a. Sechs-Phasen-Modell und Einbindung von BCM/DRP).
-- DSGVO, [Art. 4 Z 12](https://dsgvo-gesetz.de/art-4-dsgvo/), [Art. 33](https://dsgvo-gesetz.de/art-33-dsgvo/) und [Art. 34](https://dsgvo-gesetz.de/art-34-dsgvo/).
-- [BGBl. I Nr. 94/2025](https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2025_I_94/BGBLA_2025_I_94.html): NISG 2026 §§ 24–26, 34 und 37; GTelG 2012 § 8a.
-- [BGBl. I Nr. 122/2021](https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2021_I_122/BGBLA_2021_I_122.html): Medizinproduktegesetz 2021 § 40.
-- [BGBl. I Nr. 60/2025](https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2025_I_60/BGBLA_2025_I_60.html): RKEG §§ 11 und 17.
+Jede Datenpanne kommt zusätzlich ins interne Verzeichnis (Art. 33 Abs. 5). Mit 36 Mitarbeitenden und rund 9 Mio. € Umsatz liegt die Klinik unter der Schwelle des NISG 2026, solange keine verbundenen Unternehmen dazukommen und kein Bescheid nach § 26 vorliegt.
+
+## Ransomware am OP-Tag als Beispiel
+
+Um 06:30 hängt das Bildarchiv, ein Erpressertext erscheint. Um 06:45 ist das Netz getrennt und alle sind alarmiert, um 07:00 tagt der Krisenstab. Spätestens um 10:30 steht der Notbetrieb. Die Uhrzeiten sind Annahmen, Reihenfolge und Dauer orientieren sich an Neuss 2016, Barcelona 2023 und Antwerpen 2026.
+
+## Offen
+
+- Die Datenschutzbehörde hat am 18.12.2026 eine Bekanntmachung zu Meldungen nach Art. 33 veröffentlicht. Ihre Seite war am 25.12.2026 nicht erreichbar, der Inhalt ist nicht geprüft.
+- Ob das Austrian HealthCERT freiwillige Meldungen von Kliniken unter der Schwelle annimmt, ist nicht bestätigt.
+- ISO/IEC 27035 haben wir nur in der Vorschau gelesen. Verwendet sind daraus die Phasen.
+
+Alle Quellen mit Links stehen im [Recherchebericht](reports/Security%20Incident%20Prozess%20Klinik.md).
